@@ -13,6 +13,8 @@ import org.apache.ibatis.annotations.Param;
 public interface CampainRepository {
   long countCampains(Pagerequest request);
 
+  int restoreQuantity(@Param("campaignId") Integer campaignId, @Param("quantity") Integer quantity);
+
   List<CampainResponse> getlistcampain(Pagerequest request);
 
   void savecampain(Campain campain);

@@ -10,6 +10,7 @@ import com.vt.cms.campain.application.dto.response.CampainResponse;
 import com.vt.cms.campain.application.service.port.CampaignProductPort;
 import com.vt.cms.campain.domain.enity.CampainProduct;
 import com.vt.cms.campain.domain.repository.CampainProductRepository;
+import com.vt.cms.campain.domain.repository.CampainRepository;
 import com.vt.cms.model.dto.page.PageInfo;
 import com.vt.cms.model.dto.page.PagingResponse;
 import com.vt.cms.order.application.dto.request.*;
@@ -47,6 +48,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   private final CampaignProductPort campaignProductPort;
   private final CampaignPort campaignPort;
   private final ProductSkuRepository productSkuRepository;
+  private final CampainRepository campainRepository;
   private final CampainProductRepository campainProductRepository;
   private final ProductRepository productRepository;
   private final OrderActionLogRepository orderActionLogRepository;
@@ -59,6 +61,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
       CampaignProductPort campaignProductPort,
       CampaignPort campaignPort,
       ProductSkuRepository productSkuRepository,
+      CampainRepository campainRepository,
       CampainProductRepository campainProductRepository,
       ProductRepository productRepository,
       OrderActionLogRepository orderActionLogRepository,
@@ -70,6 +73,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     this.campaignProductPort = campaignProductPort;
     this.campaignPort = campaignPort;
     this.productSkuRepository = productSkuRepository;
+    this.campainRepository = campainRepository;
     this.campainProductRepository = campainProductRepository;
     this.productRepository = productRepository;
     this.orderActionLogRepository = orderActionLogRepository;
@@ -411,6 +415,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
         }
       }
     }*/
+    restoreCampaignProductStock(order); // Cập nhật lại kho campain product
     restoreCampaignStock(order); // Cập nhật lại kho campain
     // Cập nhật đơn hàng về CANCEL
     uploadOrderCancel(order, request, isPad, userId);
@@ -420,8 +425,21 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     writeLogOrderCancel(request);
   }
 
-  // Hàm cộng lại cho stock campain
+  // Hàm cộng lại stock campain
   public void restoreCampaignStock(Order order) {
+    List<OrderItem> orderItems = orderItemRepository.findorderitem1(order.getOrderId());
+    Map<Integer, Integer> campaignRestore =
+        orderItems.stream()
+            .collect(
+                Collectors.groupingBy(
+                    OrderItem::getCampaignId, Collectors.summingInt(OrderItem::getQuantity)));
+
+    campaignRestore.forEach(
+        (campaignId, quantity) -> campainRepository.restoreQuantity(campaignId, quantity));
+  }
+
+  // Hàm cộng lại cho stock campain
+  public void restoreCampaignProductStock(Order order) {
     // Lấy ra số lượng đã mua của từng sku trong bảng orderitem
     List<OrderItem> orderItems = orderItemRepository.findorderitem1(order.getOrderId());
     System.out.println("Orderitemss" + orderItems);

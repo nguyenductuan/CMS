@@ -27,6 +27,11 @@
           AND c.is_deleted = 'false';
 
     </select>
+    <update id="restoreQuantity">
+        UPDATE campaign
+        SET total_stock =total_stock + #{quantity}
+        WHERE id = #{campaignId}
+    </update>
     <update id="updatestatus">
         UPDATE campaign
         SET status     = #{status},
