@@ -1,17 +1,17 @@
 package com.vt.cms.order.domain.entity;
 
+import com.vt.cms.account.domain.TypeAcount;
 import com.vt.cms.order.domain.enums.OrderStatus;
 import com.vt.cms.order.domain.enums.OrderSubStatus;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.List;
 import lombok.Data;
 
 @Data
 public class Order {
-  private Integer id;
+  private Integer orderId;
   private BigDecimal totalPrice;
   private BigDecimal productweight;
   private BigDecimal productlength;
@@ -36,6 +36,7 @@ public class Order {
   /** Mã trạng thái vận chuyển đối tác, tách biệt với trạng thái nghiệp vụ order_status. */
   private String shippingStatusCode;
 
+  private TypeAcount typeCancel;
   private String shipperCode;
   private String shipperName;
   private String shipperPhone;
@@ -51,11 +52,10 @@ public class Order {
   private OrderStatus orderStatus;
 
   private OrderSubStatus orderSubStatus;
-
   private LocalDateTime createAt;
   private LocalDateTime updatedAt;
   private String updated_by;
-  private List<OrderItem> orderItems;
+  // private List<OrderItem> orderItems;
   private LocalDateTime expectedDelivery;
   private Double DeliveryLatitude;
   private Double DeliveryLongitude;

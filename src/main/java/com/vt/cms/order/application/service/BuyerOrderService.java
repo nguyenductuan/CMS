@@ -5,8 +5,10 @@ import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.model.dto.page.PagingResponse;
 import com.vt.cms.order.application.dto.request.CheckoutPreviewRequest;
 import com.vt.cms.order.application.dto.request.CreateOrderRequest;
+import com.vt.cms.order.application.dto.request.OrderCancelRequest;
 import com.vt.cms.order.application.dto.response.CheckoutPreviewResponse;
 import com.vt.cms.order.application.dto.response.OrderCreateResponse;
+import com.vt.cms.order.application.dto.response.OrderDetailResponse;
 import com.vt.cms.order.application.dto.response.OrderResponse;
 import com.vt.cms.order.domain.enums.OrderStatus;
 import com.vt.cms.order.domain.enums.OrderSubStatus;
@@ -24,4 +26,8 @@ public interface BuyerOrderService {
   OrderCreateResponse createOrder(CreateOrderRequest orderRequest, Integer userId);
 
   List<OrderResponse> getOrderByIds(List<Integer> orderIds);
+
+  void cancelorder(OrderCancelRequest request, Integer userId);
+
+  OrderDetailResponse orderdetail(Integer orderId);
 }

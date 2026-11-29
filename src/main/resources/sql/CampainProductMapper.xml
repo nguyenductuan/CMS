@@ -60,6 +60,13 @@
                        WHERE product_id = #{productId})
     </select>
 
+    <update id="restoreStock">
+        UPDATE campain_product
+        SET quantity = quantity + #{quantity}
+        WHERE sku_id = #{skuId}
+          and campaign = #{campaginId}
+    </update>
+
     <update id="decreaseStock">
         UPDATE campain_product
         SET stock_campaign = stock_campaign - #{quantity}

@@ -42,4 +42,8 @@ public class OrderCampaignAdapter implements CampaignPort {
   public int decreaseTotalStock(Integer campaignId, Integer quantity) {
     return campainService.decreaseTotalStock(campaignId, quantity);
   }
+
+  //  public int restoreStock(Integer skuId, Integer quantity, Integer campaginId) {
+  //    return campainService.restoreStock(skuId, quantity, campaginId);
+  //  }
 }

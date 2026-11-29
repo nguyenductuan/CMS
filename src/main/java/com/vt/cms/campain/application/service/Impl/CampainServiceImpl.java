@@ -420,4 +420,9 @@ public class CampainServiceImpl implements CampainService {
   public int decreaseTotalStock(Integer campaignId, Integer quantity) {
     return campainRepository.decreaseTotalStock(campaignId, quantity);
   }
+
+  //  @Override
+  //  public int restoreStock(Integer skuId, Integer quantity, Integer campaginId) {
+  //    return campainProductRepository.restoreStock(skuId, quantity, campaginId);
+  //  }
 }

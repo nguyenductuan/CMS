@@ -37,4 +37,6 @@ public interface CampainService {
   int decreaseStock(Integer campaignProductId, Integer quantity);
 
   int decreaseTotalStock(Integer campaignId, Integer quantity);
+
+  //  int restoreStock(Integer skuId, Integer quantity, Integer campaginId);
 }

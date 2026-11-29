@@ -6,8 +6,10 @@ import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.model.dto.page.PagingResponse;
 import com.vt.cms.order.application.dto.request.CheckoutPreviewRequest;
 import com.vt.cms.order.application.dto.request.CreateOrderRequest;
+import com.vt.cms.order.application.dto.request.OrderCancelRequest;
 import com.vt.cms.order.application.dto.response.CheckoutPreviewResponse;
 import com.vt.cms.order.application.dto.response.OrderCreateResponse;
+import com.vt.cms.order.application.dto.response.OrderDetailResponse;
 import com.vt.cms.order.application.dto.response.OrderResponse;
 import com.vt.cms.order.application.service.BuyerOrderService;
 import com.vt.cms.security.JwtAuthenticationFilter;
@@ -51,5 +53,19 @@ public class BuyerOrderController {
   public BaseResponse<PagingResponse<List<OrderResponse>>> order_list(
       @ModelAttribute Pagerequest pagerequest) {
     return buyerOrderService.listOrder(pagerequest);
+  }
+
+  // Hủy đơn hàng
+  @PostMapping("cancel_order")
+  public void cancel_order(
+      @RequestBody OrderCancelRequest request, HttpServletRequest httprequest) {
+    Integer userId = (Integer) httprequest.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
+    buyerOrderService.cancelorder(request, userId);
+  }
+
+  // Chi tiết đơn hàng
+  @GetMapping("{id}")
+  public OrderDetailResponse order_detail(Integer orderId) {
+    return buyerOrderService.orderdetail(orderId);
   }
 }

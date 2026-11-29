@@ -1,6 +1,7 @@
 package com.vt.cms.order.application.service.impl;
 
 import com.vt.cms.Exception.BusinessException;
+import com.vt.cms.account.domain.TypeAcount;
 import com.vt.cms.base.enums.MessageCode;
 import com.vt.cms.base.request.Pagerequest;
 import com.vt.cms.base.response.BaseResponse;
@@ -89,7 +90,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
 
     int totalCount = 10;
     long totalpage = 2;
-
+    // TODO: Bổ sung các thông tin và danh sách đơn hàng
     // 1. Lấy danh sách đơn hàng
     List<OrderResponse> order = orderRepository.listorder(pagerequest);
     System.out.println("order" + order);
@@ -242,11 +243,11 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
       Integer totalWeight = itemReq.getQuantity() * skuRes.getWeightGram();
 
       OrderItem orderItem = new OrderItem();
-      orderItem.setSku_id(itemReq.getSkuId());
+      orderItem.setSkuId(itemReq.getSkuId());
       orderItem.setQuantity(itemReq.getQuantity());
       orderItem.setOriginalPrice(originalPrice);
       orderItem.setUnitPrice(unitPrice);
-      orderItem.setTotal_price(totalPrice);
+      orderItem.setTotalPrice(totalPrice);
       orderItem.setTotalWeight(totalWeight);
 
       items.add(orderItem);
@@ -279,7 +280,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
       System.out.println("items:" + items);
       Integer itemQuantity = items.stream().map(OrderItem::getQuantity).reduce(0, Integer::sum);
       BigDecimal itemTotal =
-          items.stream().map(OrderItem::getTotal_price).reduce(BigDecimal.ZERO, BigDecimal::add);
+          items.stream().map(OrderItem::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
       Integer totalWeight = items.stream().map(OrderItem::getTotalWeight).reduce(0, Integer::sum);
       order.setTotalPrice(itemTotal);
       order.setTotalWeight(totalWeight);
@@ -371,7 +372,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
         skuResMap,
         userId);
     int savedOrders = orderRepository.saveAll(orders);
-    List<Integer> orderIds = orders.stream().map(Order::getId).toList();
+    List<Integer> orderIds = orders.stream().map(Order::getOrderId).toList();
 
     List<OrderItem> orderItems = buildOrderItem(orders, orderItemMap);
     // Cập nhật kho campain khi mua sản phẩm
@@ -394,6 +395,98 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     return orderRepository.getOrderByIds(orderIds);
   }
 
+  @Override
+  public void cancelorder(OrderCancelRequest request, Integer userId) {
+    // CHeck đơn đó thanh toán chưa
+    Order order = orderRepository.getOrderById(request.getOrderId());
+    // tạo 1 biến check đơn đã thanh toán chưa
+    boolean isPad = order.getOrderStatus() != OrderStatus.WAIT_PAYMENT;
+    /* CampaignProductProjection campaign = repositoryCampaign.findProductByCampaignId(order.getCampaignId());
+    if (order.getOrderStatus() == OrderStatus.CANCELLED && campaign.getStatus() == CampaignStatus.FINISHED) {
+      List<OrderItem> orderItems = orderItemRepository.findByOrderId(order.getId());
+      for (OrderItem item : orderItems) {
+        ProductSku sku = productSkuRepository.findById(item.getSkuId()).orElse(null);
+        if (sku != null) {
+          sku.setStock(sku.getStock() + item.getQuantity());
+          productSkuRepository.save(sku);
+        }
+      }
+    }*/
+    restoreCampaignStock(order); // Cập nhật lại kho campain
+    // Cập nhật đơn hàng về CANCEL
+    uploadOrderCancel(order, request, isPad, userId);
+    // Ghi vào hành trình đơn haàng
+    trackingService.createtracking(List.of(request.getOrderId()), OrderTrackingStatus.S007);
+    // Ghi vào log lịch sử tác động
+    writeLogOrderCancel(request);
+  }
+
+  // Hàm cộng lại cho stock campain
+  public void restoreCampaignStock(Order order) {
+    // Lấy ra số lượng đã mua của từng sku trong bảng orderitem
+    List<OrderItem> orderItems = orderItemRepository.findorderitem1(order.getOrderId());
+    System.out.println("Orderitemss" + orderItems);
+    // lấy ra được thông tin id campainproduct để cộng lại
+  }
+
+  // Hàm chi tiết sản phẩm
+  @Override
+  public OrderDetailResponse orderdetail(Integer orderId) {
+
+    Order order = orderRepository.getOrderById(orderId);
+    restoreCampaignStock(order); // giả lập check hàm số lươợng tồn kho campain
+
+    OrderDetailResponse orderDetailResponse = new OrderDetailResponse();
+    orderDetailResponse.setOrderId(orderId);
+    orderDetailResponse.setOrderStatus(order.getOrderStatus());
+    orderDetailResponse.setOrderSubStatus(order.getSubOrderStatus());
+    orderDetailResponse.setTotalAmout(order.getTotalPrice());
+    orderDetailResponse.setTrackingNumber(order.getTrackingNumber());
+    List<OrderItem> orderItems = orderItemRepository.findorderitem1(orderId);
+    orderDetailResponse.setOrderitems(
+        orderItems.stream()
+            .map(item -> {
+              OrderItem orderItem = new OrderItem();
+              orderItem.setQuantity(item.getQuantity());
+              orderItem.setSkuId(item.getSkuId());
+              orderItem.setTotalPrice(item.getTotalPrice());
+              orderItem.setProductName(item.getProductName());
+              orderItem.setSkuImage(item.getSkuImage());
+              orderItem.setOrderId(item.getOrderId());
+              orderItem.setOriginalPrice(item.getOriginalPrice());
+              orderItem.setUnitPrice(item.getUnitPrice());
+
+              return orderItem;
+            })
+            .toList());
+
+    return orderDetailResponse;
+  }
+
+  public void uploadOrderCancel(
+      Order order, OrderCancelRequest request, boolean isPad, Integer userId) {
+    order.setNotecancel(request.getNotecancel());
+    order.setOrderStatus(OrderStatus.CANCELLED);
+    order.setCancelAt(LocalDateTime.now());
+    // order.setOrder_status(paid ? OrderStatus.REFUND_PENDING : OrderStatus.CANCELLED);
+    order.setTypeCancel(TypeAcount.BUYER);
+    order.setCancelledBy(userId.toString());
+    orderRepository.uploadOrderCancel(order);
+  }
+
+  private void writeLogOrderCancel(OrderCancelRequest request) {
+    String role = "Buyer";
+    String action = "Đơn hàng bị huỷ vì" + request.getNotecancel();
+    String description = "Đơn hàng bị huỷ vì" + request.getNotecancel();
+
+    OrderActionLog orderActionLog = new OrderActionLog();
+    orderActionLog.setOrder_id(request.getOrderId());
+    orderActionLog.setAction(action);
+    orderActionLog.setRole_action(role);
+    orderActionLog.setDescription(description);
+    orderActionLogRepository.saveorder(orderActionLog);
+  }
+
   // Hàm ghi vào lịch sử tác động đơn hàng khi đơn ch thanh toán
   private void writeLogOrder(List<Order> orders) {
     String role = "Buyer";
@@ -401,24 +494,13 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     String description = "Đơn hàng đã được đặt";
     for (Order order : orders) {
       OrderActionLog orderActionLog = new OrderActionLog();
-      orderActionLog.setOrder_id(order.getId());
+      orderActionLog.setOrder_id(order.getOrderId());
       orderActionLog.setAction(action);
       orderActionLog.setRole_action(role);
       orderActionLog.setDescription(description);
       orderActionLogRepository.saveorder(orderActionLog);
     }
   }
-
-  //
-  //  // TODO Haàm ghi vào hành trình đơn hàng dơn chờ thanh toán
-  //  private void writeTracking(List<Integer> orderIds, OrderTrackingStatus orderTrackingStatus) {
-  //    if (CollectionUtils.isEmpty(orderIds)) {
-  //      return;
-  //    }
-  //    List<OrderTracking> orderTrackings =
-  //        orderIds.stream().map(id -> buildInitialTracking(id, orderTrackingStatus)).toList();
-  //    orderTrackingRepository.saveAll(orderTrackings);
-  //  }
 
   private OrderTracking buildInitialTracking(Integer id, OrderTrackingStatus orderTrackingStatus) {
     OrderTracking orderTracking = new OrderTracking();
@@ -442,7 +524,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
 
     List<Integer> failedCampaignProducts = new ArrayList<>();
     for (OrderItem item : orderItems) {
-      Integer campaignProductId = skuToCampaignProduct.get(item.getSku_id());
+      Integer campaignProductId = skuToCampaignProduct.get(item.getSkuId());
       int updated = campaignPort.decreaseStock(campaignProductId, item.getQuantity());
       if (updated == 0) {
         failedCampaignProducts.add(campaignProductId);
@@ -480,11 +562,11 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
 
     for (int i = 0; i < orders.size(); i++) {
 
-      Integer orderId = orders.get(i).getId();
+      Integer orderId = orders.get(i).getOrderId();
       List<OrderItem> items = orderItemMap.get(i);
 
       for (OrderItem item : items) {
-        item.setOrder_id(orderId);
+        item.setOrderId(orderId);
         orderItems.add(item);
       }
     }

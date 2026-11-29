@@ -13,6 +13,8 @@ public interface OrderItemRepository {
 
   List<OrderItemDto> findorderitem(@Param("orderIds") List<Integer> orderIds);
 
+  List<OrderItem> findorderitem1(@Param("orderIds") Integer orderIds);
+
   /**
    * Thêm bản ghi insertorder cart item. Các tham số và giá trị trả về được mô tả bởi chữ ký phương
    * thức.

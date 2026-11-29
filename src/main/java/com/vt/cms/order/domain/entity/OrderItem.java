@@ -9,10 +9,12 @@ public class OrderItem {
   private Integer quantity;
   private BigDecimal unitPrice;
   private BigDecimal originalPrice;
+  private String productName;
   //  private Integer product_id;
-  private BigDecimal total_price;
-  private Integer order_id;
-  private Integer sku_id;
-  //  private Integer campaign_id;
+  private BigDecimal totalPrice;
+  private Integer orderId;
+  private Integer skuId;
+  private String skuImage;
+  private Integer campaignId;
   private Integer totalWeight;
 }

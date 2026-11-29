@@ -40,7 +40,7 @@
     </insert>
     <select id="findorderitem"
             resultType="com.vt.cms.order.application.dto.response.OrderItemDto">
-        SELECT DISTINCT
+        SELECT
         o.id AS orderId,
         ps.id AS skuId,
         ps.sku_code AS skuCode,
@@ -52,15 +52,15 @@
         ps.length_cm AS lengthCm,
         ps.weight_gram AS weightGram,
         ps. width_cm AS weightCm
-        FROM order_item ot 
-INNER JOIN orders o
-    ON ot.order_id = o.id
-INNER JOIN products p
-    ON o.product_id = p.id
-INNER JOIN product_sku ps
-    ON ot.sku_id = ps.id
-INNER JOIN campain_product cp
-    ON ps.id = cp.sku_id
+        FROM order_item ot
+        INNER JOIN orders o
+        ON ot.order_id = o.id
+        INNER JOIN products p
+        ON o.product_id = p.id
+        INNER JOIN product_sku ps
+        ON ot.sku_id = ps.id
+        INNER JOIN campain_product cp
+        ON ps.id = cp.sku_id
 
         WHERE o.is_deleted = 'false'
         AND EXISTS (
@@ -77,41 +77,32 @@ INNER JOIN campain_product cp
 
     </select>
 
-    <!--    <select id="getOrderItemsByOrderId"-->
-    <!--            parameterType="long"-->
-    <!--            resultType="com.vt.cms.model.dto.ItemDto">-->
-    <!--        SELECT-->
-    <!--            id,-->
-    <!--            order_id AS orderId,-->
-    <!--            item_id AS itemId,-->
-    <!--            quantity,-->
-    <!--            price-->
-    <!--        FROM order_item-->
-    <!--        WHERE order_id = #{orderId}-->
-    <!--    </select>-->
+    <select id="findorderitem1" resultType="com.vt.cms.order.domain.entity.OrderItem">
+        SELECT o.id             AS orderId,
+               ps.id            AS skuId,
+               p.name           AS productName,
+               ot.quantity      AS quantity,
+               ps.attribute     AS attribute,
+               ps.campaign_id   AS campaignId,
+               ps.image_url     AS skuImage,
+               ot.unitPrice     AS unitPrice,
+               ot.originalPrice AS originalPrice,
+               ot.total_price   AS totalPrice,
+               ps.type_product  AS typeProducts
+        FROM order_item ot
+                 INNER JOIN orders o
+                            ON ot.order_id = o.id
+                 INNER JOIN products p
+                            ON o.product_id = p.id
+                 INNER JOIN product_sku ps
+                            ON ot.sku_id = ps.id
+                 INNER JOIN campain_product cp
+                            ON ps.id = cp.sku_id
+        WHERE o.is_deleted = 'false'
+          AND EXISTS (SELECT 1
+                      FROM campain_product cp
+                      WHERE cp.sku_id = ps.id)
+          AND o.id = #{orderIds}
 
-    <!--    <insert id="insertorderitems" parameterType="com.vt.cms.model.entity.OrderItem">-->
-    <!--        INSERT INTO order_item (-->
-    <!--        order_id,-->
-    <!--        quantity,-->
-    <!--        product_id,-->
-    <!--        price,-->
-    <!--        total_price,-->
-    <!--        sku_id,-->
-    <!--        campaign_id-->
-    <!--        )-->
-    <!--        VALUES-->
-    <!--            <foreach collection="list" item="item" separator=",">-->
-    <!--            (-->
-    <!--            #{item.order_id},-->
-    <!--            #{item.quantity},-->
-    <!--            #{item.product_id},-->
-    <!--            #{item.price},-->
-    <!--            #{item.total_price},-->
-    <!--            #{item.sku_id},-->
-    <!--            #{item.campaign_id}-->
-    <!--            )-->
-    <!--        </foreach>-->
-    <!--    </insert>-->
-
+    </select>
 </mapper>
