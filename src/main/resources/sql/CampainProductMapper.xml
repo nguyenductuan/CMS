@@ -62,9 +62,8 @@
 
     <update id="restoreStock">
         UPDATE campain_product
-        SET quantity = quantity + #{quantity}
+        SET stock_campaign = stock_campaign + #{quantity}
         WHERE sku_id = #{skuId}
-          and campaign = #{campaginId}
     </update>
 
     <update id="decreaseStock">

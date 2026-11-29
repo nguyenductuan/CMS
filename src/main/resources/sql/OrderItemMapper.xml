@@ -83,7 +83,6 @@
                p.name           AS productName,
                ot.quantity      AS quantity,
                ps.attribute     AS attribute,
-               ps.campaign_id   AS campaignId,
                ps.image_url     AS skuImage,
                ot.unitPrice     AS unitPrice,
                ot.originalPrice AS originalPrice,

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 public interface CampaignPort {
-  // int restoreStock(Integer skuId, Integer quantity, Integer campaginId);
+  // int restoreStock(Integer skuId, Integer quantity);
 
   List<CampainResponse> getCampaignInfoById(Set<Integer> campainID);
 

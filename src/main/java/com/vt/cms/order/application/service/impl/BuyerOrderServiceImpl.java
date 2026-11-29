@@ -397,7 +397,6 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
 
   @Override
   public void cancelorder(OrderCancelRequest request, Integer userId) {
-    // CHeck đơn đó thanh toán chưa
     Order order = orderRepository.getOrderById(request.getOrderId());
     // tạo 1 biến check đơn đã thanh toán chưa
     boolean isPad = order.getOrderStatus() != OrderStatus.WAIT_PAYMENT;
@@ -427,15 +426,21 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     List<OrderItem> orderItems = orderItemRepository.findorderitem1(order.getOrderId());
     System.out.println("Orderitemss" + orderItems);
     // lấy ra được thông tin id campainproduct để cộng lại
+    Map<Integer, Integer> restoreMap =
+        orderItems.stream()
+            .collect(
+                Collectors.groupingBy(
+                    OrderItem::getSkuId, Collectors.summingInt(OrderItem::getQuantity)));
+    restoreMap.forEach((skuId, quantity) -> {
+      // TODO Check lại sao không dùng được qua port
+      campainProductRepository.restoreStock(skuId, quantity);
+    });
   }
 
   // Hàm chi tiết sản phẩm
   @Override
   public OrderDetailResponse orderdetail(Integer orderId) {
-
     Order order = orderRepository.getOrderById(orderId);
-    restoreCampaignStock(order); // giả lập check hàm số lươợng tồn kho campain
-
     OrderDetailResponse orderDetailResponse = new OrderDetailResponse();
     orderDetailResponse.setOrderId(orderId);
     orderDetailResponse.setOrderStatus(order.getOrderStatus());
