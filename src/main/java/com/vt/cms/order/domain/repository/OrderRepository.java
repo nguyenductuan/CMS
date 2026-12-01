@@ -24,5 +24,9 @@ public interface OrderRepository {
 
   List<OrderResponse> listorder(Pagerequest pagerequest);
 
+  List<Order> getOrrderByCampaignId(Integer campaignId);
+
   List<OrderResponse> getOrderByIds(@Param("orderIds") List<Integer> orderIds);
+
+  List<Order> getOrderByIdd(@Param("orderIds") List<Integer> orderIds);
 }

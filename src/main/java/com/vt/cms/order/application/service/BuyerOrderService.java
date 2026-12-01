@@ -10,6 +10,8 @@ import com.vt.cms.order.application.dto.response.CheckoutPreviewResponse;
 import com.vt.cms.order.application.dto.response.OrderCreateResponse;
 import com.vt.cms.order.application.dto.response.OrderDetailResponse;
 import com.vt.cms.order.application.dto.response.OrderResponse;
+import com.vt.cms.order.domain.entity.Order;
+import com.vt.cms.order.domain.enums.CancelSource;
 import com.vt.cms.order.domain.enums.OrderStatus;
 import com.vt.cms.order.domain.enums.OrderSubStatus;
 import java.util.List;
@@ -30,4 +32,8 @@ public interface BuyerOrderService {
   void cancelorder(OrderCancelRequest request, Integer userId);
 
   OrderDetailResponse orderdetail(Integer orderId);
+
+  List<Order> getOrrderByCampaignId(Integer campaignId);
+
+  void cancelOrders(List<OrderCancelRequest> items, CancelSource cancelSource, Integer userId);
 }

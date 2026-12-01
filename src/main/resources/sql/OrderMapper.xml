@@ -36,6 +36,26 @@
             )
         </foreach>
     </insert>
+
+    <select id="getOrrderByCampaignId" resultType="com.vt.cms.order.domain.entity.Order">
+        SELECT o.id                      AS orderId,
+               o.order_status            AS orderStatus,
+               otr.order_tracking_status AS trackingNumber,
+               o.total_price             AS totalPrice,
+               o.sub_order_status        AS orderSubStatus
+
+        FROM orders o
+                 LEFT JOIN (SELECT t1.order_id,
+                                   t1.order_tracking_status
+                            FROM order_tracking t1
+                                     INNER JOIN (SELECT order_id,
+                                                        MAX(id) AS max_id
+                                                 FROM order_tracking
+                                                 GROUP BY order_id) t2
+                                                ON t1.id = t2.max_id) otr
+                           ON otr.order_id = o.id
+        where o.campaign_id = #{campaignId}
+    </select>
     <select id="getOrderById" resultType="com.vt.cms.order.domain.entity.Order">
         SELECT o.id                      AS orderId,
                o.order_status            AS orderStatus,
@@ -97,6 +117,21 @@
 
     </select>
 
+    <select id="getOrderByIdd"
+            resultType="com.vt.cms.order.domain.entity.Order">
+        SELECT
+        o.id AS orderId,
+        o. total_price AS totalAmount
+        FROM orders o
+        where id IN
+        <foreach collection="orderIds" item="item" open="("
+                 separator=","
+                 close=")">
+            #{item}
+        </foreach>
+
+    </select>
+
 
     <update id="uploadstatus">
         UPDATE orders
@@ -118,7 +153,7 @@
             canceled_by   = #{order.cancelledBy},
             cancel_at     = #{order.cancelAt},
             type_cancel   = #{order.typeCancel}
-        where id = #{order.id}
+        where id = #{order.orderId}
     </update>
 
 </mapper>

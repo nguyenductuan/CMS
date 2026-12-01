@@ -2,7 +2,7 @@ package com.vt.cms.order.infrastructure.adapter;
 
 import com.vt.cms.campain.application.dto.response.CampaignProductResponse;
 import com.vt.cms.campain.application.dto.response.CampainResponse;
-import com.vt.cms.campain.application.service.CampainService;
+import com.vt.cms.campain.application.service.CampaignQueryService;
 import com.vt.cms.order.application.service.port.CampaignPort;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -12,38 +12,35 @@ import org.springframework.stereotype.Service;
 @Service
 public class OrderCampaignAdapter implements CampaignPort {
 
-  private final CampainService campainService;
+  private final CampaignQueryService campaignQueryService;
 
-  public OrderCampaignAdapter(CampainService campainService) {
-    this.campainService = campainService;
+  public OrderCampaignAdapter(CampaignQueryService campaignQueryService) {
+
+    this.campaignQueryService = campaignQueryService;
   }
 
   @Override
   public List<CampainResponse> getCampaignInfoById(Set<Integer> campainids) {
-    return campainService.getCampaignInfoById(campainids);
+    return campaignQueryService.getCampaignInfoById(campainids);
   }
 
   @Override
   public List<CampaignProductResponse> findCampaignProductByCampaignIdIn(Set<Integer> campainids) {
-    return campainService.findCampaignProductByCampaignIdIn(campainids);
+    return campaignQueryService.findCampaignProductByCampaignIdIn(campainids);
   }
 
   @Override
   public boolean isCampaignExpried(LocalDateTime endtime) {
-    return campainService.isCampaignExpried(endtime);
+    return campaignQueryService.isCampaignExpried(endtime);
   }
 
   @Override
   public int decreaseStock(Integer campaignProductId, Integer quantity) {
-    return campainService.decreaseStock(campaignProductId, quantity);
+    return campaignQueryService.decreaseStock(campaignProductId, quantity);
   }
 
   @Override
   public int decreaseTotalStock(Integer campaignId, Integer quantity) {
-    return campainService.decreaseTotalStock(campaignId, quantity);
+    return campaignQueryService.decreaseTotalStock(campaignId, quantity);
   }
-
-  //  public int restoreStock(Integer skuId, Integer quantity, Integer campaginId) {
-  //    return campainService.restoreStock(skuId, quantity, campaginId);
-  //  }
 }

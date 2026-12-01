@@ -1,8 +1,8 @@
 package com.vt.cms.order.application.service.impl;
 
 import com.vt.cms.Exception.BusinessException;
-import com.vt.cms.account.domain.TypeAcount;
 import com.vt.cms.base.enums.MessageCode;
+import com.vt.cms.base.enums.RoleAction;
 import com.vt.cms.base.request.Pagerequest;
 import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.campain.application.dto.response.CampaignProductResponse;
@@ -21,9 +21,7 @@ import com.vt.cms.order.domain.entity.Order;
 import com.vt.cms.order.domain.entity.OrderActionLog;
 import com.vt.cms.order.domain.entity.OrderItem;
 import com.vt.cms.order.domain.entity.OrderTracking;
-import com.vt.cms.order.domain.enums.OrderStatus;
-import com.vt.cms.order.domain.enums.OrderSubStatus;
-import com.vt.cms.order.domain.enums.OrderTrackingStatus;
+import com.vt.cms.order.domain.enums.*;
 import com.vt.cms.order.domain.repository.OrderActionLogRepository;
 import com.vt.cms.order.domain.repository.OrderItemRepository;
 import com.vt.cms.order.domain.repository.OrderRepository;
@@ -34,6 +32,7 @@ import com.vt.cms.product.domain.entity.Product_Sku;
 import com.vt.cms.product.domain.repository.ProductRepository;
 import com.vt.cms.product.domain.repository.ProductSkuRepository;
 import com.vt.cms.tracking.application.service.TrackingService;
+import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.*;
@@ -399,6 +398,11 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     return orderRepository.getOrderByIds(orderIds);
   }
 
+  // Lấy order theo campaignID
+  public List<Order> getOrrderByCampaignId(Integer campaignId) {
+    return orderRepository.getOrrderByCampaignId(campaignId);
+  }
+
   @Override
   public void cancelorder(OrderCancelRequest request, Integer userId) {
     Order order = orderRepository.getOrderById(request.getOrderId());
@@ -418,7 +422,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     restoreCampaignProductStock(order); // Cập nhật lại kho campain product
     restoreCampaignStock(order); // Cập nhật lại kho campain
     // Cập nhật đơn hàng về CANCEL
-    uploadOrderCancel(order, request, isPad, userId);
+    uploadOrderCancel(order, request, userId, CancelSource.BUYER);
     // Ghi vào hành trình đơn haàng
     trackingService.createtracking(List.of(request.getOrderId()), OrderTrackingStatus.S007);
     // Ghi vào log lịch sử tác động
@@ -455,6 +459,87 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     });
   }
 
+  // Ghi log theo nguon huy
+  private CancelHistoryConfig getCancelHistoryConfig(CancelSource source, String reason) {
+    return switch (source) {
+      case BUYER ->
+          new CancelHistoryConfig(
+              RoleAction.BUYER,
+              TypePersonCancel.BUYER,
+              OrderTrackingStatus.S007,
+              "Đơn hàng bị huỷ vì " + reason,
+              "Đơn hàng bị huỷ vì " + reason);
+
+      case SELLER ->
+          new CancelHistoryConfig(
+              RoleAction.SELLER,
+              TypePersonCancel.SELLER,
+              OrderTrackingStatus.S006,
+              "Seller hủy đơn vì lý do " + reason,
+              "Seller hủy đơn vì lý do " + reason);
+
+      case CMS ->
+          new CancelHistoryConfig(
+              RoleAction.ADMIN,
+              TypePersonCancel.ADMIN_CMS,
+              OrderTrackingStatus.S009,
+              "Admin hủy đơn",
+              "Admin hủy đơn vì lý do " + reason);
+
+      case CAMPAIGN ->
+          new CancelHistoryConfig(
+              RoleAction.SYSTEM,
+              TypePersonCancel.SELLER,
+              OrderTrackingStatus.S010,
+              "Seller hủy đơn",
+              "Seller hủy đơn do kết thúc chiến dịch");
+
+      case SYSTEM ->
+          new CancelHistoryConfig(
+              RoleAction.SYSTEM,
+              TypePersonCancel.SYSTEM,
+              OrderTrackingStatus.S003,
+              "Đơn hàng bị hủy bởi hệ thống",
+              "Đơn hàng bị hủy tự động bởi hệ thống");
+    };
+  }
+
+  @Override
+  @Transactional
+  public void cancelOrders(
+      List<OrderCancelRequest> items, CancelSource cancelSource, Integer userId) {
+    System.out.println("CancelSource" + cancelSource); // CAMPAIGN
+    List<Integer> orderIds = items.stream().map(OrderCancelRequest::getOrderId).distinct().toList();
+    System.out.println("orderIds" + orderIds);
+    List<Order> orders = orderRepository.getOrderByIdd(orderIds);
+    System.out.println("orders" + orders); // Dừng ở bước này trả ra null
+    Map<Integer, Order> orderMap =
+        orders.stream()
+            .collect(Collectors.toMap(Order::getOrderId, Function.identity(), (a, b) -> a));
+    System.out.println("orderMap" + orderMap);
+    for (OrderCancelRequest item : items) {
+      Integer orderId = item.getOrderId();
+      String reason = item.getNotecancel();
+      Order order = orderMap.get(item.getOrderId());
+      // Cập nhật trạng thái đơn hàng
+      uploadOrderCancel(order, item, userId, cancelSource);
+      // Cập nhật tồn kho cho campain product và campain
+    }
+    writeCancelHistory(orders, cancelSource);
+  }
+
+  private void writeCancelHistory(List<Order> orders, CancelSource source) {
+    for (Order order : orders) {
+      CancelHistoryConfig config = getCancelHistoryConfig(source, order.getNotecancel());
+      OrderActionLog orderActionLog = new OrderActionLog();
+      orderActionLog.setOrder_id(order.getOrderId());
+      orderActionLog.setAction(config.action());
+      orderActionLog.setRole_action(config.roleAction().toString());
+      orderActionLog.setDescription(config.description());
+      orderActionLogRepository.saveorder(orderActionLog);
+    }
+  }
+
   // Hàm chi tiết sản phẩm
   @Override
   public OrderDetailResponse orderdetail(Integer orderId) {
@@ -487,12 +572,13 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   }
 
   public void uploadOrderCancel(
-      Order order, OrderCancelRequest request, boolean isPad, Integer userId) {
+      Order order, OrderCancelRequest request, Integer userId, CancelSource cancelSource) {
+    System.out.println("CancelSource1" + cancelSource);
     order.setNotecancel(request.getNotecancel());
     order.setOrderStatus(OrderStatus.CANCELLED);
     order.setCancelAt(LocalDateTime.now());
     // order.setOrder_status(paid ? OrderStatus.REFUND_PENDING : OrderStatus.CANCELLED);
-    order.setTypeCancel(TypeAcount.BUYER);
+    order.setTypeCancel(cancelSource);
     order.setCancelledBy(userId.toString());
     orderRepository.uploadOrderCancel(order);
   }
@@ -819,6 +905,13 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   public void validateRequest(CheckoutPreviewRequest request) {
     // 1. request null hoặc rỗng -> tạo 1 hàm trả về gi trị rỗng
   }
+
+  public record CancelHistoryConfig(
+      RoleAction roleAction,
+      TypePersonCancel typePersonCancel,
+      OrderTrackingStatus trackingStatus,
+      String action,
+      String description) {}
 
   private record SkuCampaignKey(Integer skuId, Integer campaignId) {}
 

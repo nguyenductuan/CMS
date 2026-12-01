@@ -1,6 +1,6 @@
 package com.vt.cms.order.domain.entity;
 
-import com.vt.cms.account.domain.TypeAcount;
+import com.vt.cms.order.domain.enums.CancelSource;
 import com.vt.cms.order.domain.enums.OrderStatus;
 import com.vt.cms.order.domain.enums.OrderSubStatus;
 import jakarta.persistence.EnumType;
@@ -36,7 +36,7 @@ public class Order {
   /** Mã trạng thái vận chuyển đối tác, tách biệt với trạng thái nghiệp vụ order_status. */
   private String shippingStatusCode;
 
-  private TypeAcount typeCancel;
+  private CancelSource typeCancel;
   private String shipperCode;
   private String shipperName;
   private String shipperPhone;

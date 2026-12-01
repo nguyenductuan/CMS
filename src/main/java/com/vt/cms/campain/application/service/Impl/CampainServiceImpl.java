@@ -22,6 +22,12 @@ import com.vt.cms.campain.domain.repository.CampainProductRepository;
 import com.vt.cms.campain.domain.repository.CampainRepository;
 import com.vt.cms.model.dto.page.PageInfo;
 import com.vt.cms.model.dto.page.PagingResponse;
+import com.vt.cms.order.application.dto.request.OrderCancelRequest;
+import com.vt.cms.order.application.service.BuyerOrderService;
+import com.vt.cms.order.domain.entity.Order;
+import com.vt.cms.order.domain.enums.CancelSource;
+import com.vt.cms.order.domain.enums.OrderStatus;
+import com.vt.cms.order.domain.repository.OrderRepository;
 import com.vt.cms.product.domain.entity.Product_Sku;
 import com.vt.cms.product.domain.repository.ProductSkuRepository;
 import jakarta.transaction.Transactional;
@@ -37,7 +43,8 @@ public class CampainServiceImpl implements CampainService {
 
   private static final String ACTIVE_STATUS = "ACTIVE";
   private static final String NOT_DELETED = "false";
-
+  final OrderRepository orderRepository;
+  final BuyerOrderService buyerOrderService;
   private final CampainRepository campainRepository;
   private final CampainProductRepository campainProductRepository;
   private final ProductSkuRepository productSkuRepository;
@@ -51,7 +58,9 @@ public class CampainServiceImpl implements CampainService {
       ProductSkuRepository productSkuRepository,
       CampaignRequestValidator campaignRequestValidator,
       CampaignEntityMapper campaignEntityMapper,
-      CampaignProductPort campaignProductPort) {
+      CampaignProductPort campaignProductPort,
+      OrderRepository orderRepository,
+      BuyerOrderService buyerOrderService) {
 
     this.campainRepository = campainRepository;
     this.campainProductRepository = campainProductRepository;
@@ -59,6 +68,8 @@ public class CampainServiceImpl implements CampainService {
     this.campaignRequestValidator = campaignRequestValidator;
     this.campaignEntityMapper = campaignEntityMapper;
     this.campaignProductPort = campaignProductPort;
+    this.orderRepository = orderRepository;
+    this.buyerOrderService = buyerOrderService;
   }
 
   @Override
@@ -392,37 +403,81 @@ public class CampainServiceImpl implements CampainService {
         campainProductRepository.findCampainProductById(campaignId);
     updateStockSku(campaignProducts, false);
     // TODO: Xử lý đơn hàng khi hủy chiến dịch
+    // Lấy danh sách đơn hàng có trạng thái chờ thanh toán qua campaignID
+    List<Order> ordercampaign =
+        orderRepository.getOrrderByCampaignId(campaignId).stream()
+            .filter(order -> OrderStatus.WAIT_PAYMENT.equals(order.getOrderStatus()))
+            .toList();
+    System.out.println("ordercampaign" + ordercampaign);
+    //    List<Integer> orderIds =
+    //        ordercampaign.stream()
+    //            .filter(order -> order.getStatus() == OrderStatus.WAIT_PAYMENT)
+    //            .map(OrderResponse::getId)
+    //            .collect(Collectors.toList());
+    List<OrderCancelRequest> items =
+        ordercampaign.stream()
+            .map(order -> {
+              OrderCancelRequest item = new OrderCancelRequest();
+              item.setOrderId(order.getOrderId());
+              item.setNotecancel("Chiến dịch kết thúc");
+              return item;
+            })
+            .toList();
+
+    if (!items.isEmpty()) {
+      buyerOrderService.cancelOrders(items, CancelSource.CAMPAIGN, userId);
+    }
   }
 
-  @Override
-  public List<CampainResponse> getCampaignInfoById(Set<Integer> campainids) {
-    return campainRepository.findAllCampainByIds(campainids).stream()
-        .map(CampaignEntityMapper::toCampainInfo)
-        .toList();
-  }
-
-  @Override
-  public List<CampaignProductResponse> findCampaignProductByCampaignIdIn(Set<Integer> campainids) {
-    return campainProductRepository.findCampaignProductByCampaignIdIn(campainids).stream()
-        .map(CampaignEntityMapper::toCampainProductInfo)
-        .toList();
-  }
-
-  @Override
-  public boolean isCampaignExpried(LocalDateTime endtime) {
-    return endtime.isBefore(LocalDateTime.now());
-  }
-
-  public int decreaseStock(Integer campaignProductId, Integer quantity) {
-    return campainProductRepository.decreaseStock(campaignProductId, quantity);
-  }
-
-  public int decreaseTotalStock(Integer campaignId, Integer quantity) {
-    return campainRepository.decreaseTotalStock(campaignId, quantity);
-  }
-
-  //  @Override
-  //  public int restoreStock(Integer skuId, Integer quantity, Integer campaginId) {
-  //    return campainProductRepository.restoreStock(skuId, quantity, campaginId);
+  //
+  //  private void updateOrderCancelStatus(List<Order> orders, boolean isSeller) {
+  //    LocalDateTime now = LocalDateTime.now();
+  //    String actionLog =
+  //        isSeller
+  //            ? "Seller hủy đơn vì lý do: Chiến dịch kết thúc"
+  //            : "Admin hủy đơn vì lý do: Chiến dịch kết thúc";
+  //    if (!orders.isEmpty()) {
+  //      orders.forEach(o -> {
+  //        Long orderId = o.getId();
+  //        Long campaignId = o.getCampaignId();
+  //        Long productId = o.getProductId();
+  //        List<OrderItem> orderItems = orderItemRepository.findByOrderId(orderId);
+  //        Integer totalQuantity = 0;
+  //        for (OrderItem item : orderItems) {
+  //          Long skuId = item.getSkuId();
+  //          Integer quantity = 0;
+  //          if (item.getQuantity() != null) {
+  //            quantity = item.getQuantity();
+  //            totalQuantity += quantity;
+  //          }
+  //          if (quantity != 0)
+  //            campaignProductRepository.updateStockCampaign(skuId, campaignId, productId,
+  // quantity);
+  //        }
+  //        if (totalQuantity != 0) {
+  //          Campaign campaign = getCampaignByIdV2(campaignId);
+  //          if (campaign != null) {
+  //            campaign.setTotalStock(totalQuantity + campaign.getTotalStock());
+  //            saveCampaignV2(campaign);
+  //          }
+  //        }
+  //        o.setOrderStatus(OrderStatus.CANCELLED);
+  //        o.setCancelAt(now);
+  //        o.setCancelReason("Chiến dịch kết thúc");
+  //        o.setCancelBy(getCurrentUserIdString());
+  //        o.setTypePersonCancel(isSeller ? TypePersonCancel.SELLER : TypePersonCancel.ADMIN_CMS);
+  //
+  //        orderActionSendLog.sendOrderActionLog(
+  //            OrderActionLogEvent.builder()
+  //                .orderId(orderId)
+  //                .createdAt(LocalDateTime.now())
+  //                .roleAction(isSeller ? RoleAction.SELLER : RoleAction.ADMIN)
+  //                .action(actionLog)
+  //                .description(actionLog)
+  //                .build());
+  //      });
+  //      orderRepository.saveAll(orders);
+  //    }
   //  }
+
 }

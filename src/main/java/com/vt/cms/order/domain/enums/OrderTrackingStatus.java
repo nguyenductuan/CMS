@@ -30,6 +30,9 @@ public enum OrderTrackingStatus {
       "008",
       OrderStatus.WAIT_SHIPPING,
       "Nhà bán chuẩn bị hàng thành công, đang chờ đơn vị vận chuyển"),
+  S009("009", OrderStatus.CANCELLED, "Đơn hàng được hủy bởi admin"),
+  S010("009", OrderStatus.CANCELLED, "Đơn hàng được hủy bởi hệ thống"),
+
   S101("101", OrderStatus.CANCELLED, "Đơn hàng được hủy bởi VTP"),
   S102("102", OrderStatus.WAIT_SHIPPING, "Lấy hàng thất bại"),
   S103("103", OrderStatus.WAIT_SHIPPING, "Đơn hàng giao cho bưu cục"),
