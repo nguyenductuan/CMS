@@ -408,26 +408,14 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     Order order = orderRepository.getOrderById(request.getOrderId());
     // tạo 1 biến check đơn đã thanh toán chưa
     boolean isPad = order.getOrderStatus() != OrderStatus.WAIT_PAYMENT;
-    /* CampaignProductProjection campaign = repositoryCampaign.findProductByCampaignId(order.getCampaignId());
-    if (order.getOrderStatus() == OrderStatus.CANCELLED && campaign.getStatus() == CampaignStatus.FINISHED) {
-      List<OrderItem> orderItems = orderItemRepository.findByOrderId(order.getId());
-      for (OrderItem item : orderItems) {
-        ProductSku sku = productSkuRepository.findById(item.getSkuId()).orElse(null);
-        if (sku != null) {
-          sku.setStock(sku.getStock() + item.getQuantity());
-          productSkuRepository.save(sku);
-        }
-      }
-    }*/
-    System.out.println("cancelSource" + cancelSource);
     restoreCampaignProductStock(order); // Cập nhật lại kho campain product
     restoreCampaignStock(order); // Cập nhật lại kho campain
     // Cập nhật đơn hàng về CANCEL
     uploadOrderCancel(order, request, userId, cancelSource);
+    // Ghi lịch sử tác động đơn hàng
+    writeCancelHistory(order, cancelSource);
     // Ghi vào hành trình đơn haàng
-    trackingService.createtracking(List.of(request.getOrderId()), OrderTrackingStatus.S007);
-    // Ghi vào log lịch sử tác động
-    writeLogOrderCancel(request);
+    createOrderTracking(order, cancelSource);
   }
 
   // Hàm cộng lại stock campain
@@ -484,7 +472,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
               RoleAction.ADMIN,
               TypePersonCancel.ADMIN_CMS,
               OrderTrackingStatus.S009,
-              "Admin hủy đơn",
+              "Admin hủy đơn vì lý do " + reason,
               "Admin hủy đơn vì lý do " + reason);
 
       case CAMPAIGN ->
@@ -492,7 +480,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
               RoleAction.SYSTEM,
               TypePersonCancel.SELLER,
               OrderTrackingStatus.S010,
-              "Seller hủy đơn",
+              "Seller hủy đơn do kết thúc chiến dịch",
               "Seller hủy đơn do kết thúc chiến dịch");
 
       case SYSTEM ->
@@ -509,36 +497,39 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   @Transactional
   public void cancelOrders(
       List<OrderCancelRequest> items, CancelSource cancelSource, Integer userId) {
-    System.out.println("CancelSource" + cancelSource); // CAMPAIGN
-    List<Integer> orderIds = items.stream().map(OrderCancelRequest::getOrderId).distinct().toList();
-    System.out.println("orderIds" + orderIds);
-    List<Order> orders = orderRepository.getOrderByIdd(orderIds);
-    System.out.println("orders" + orders); // Dừng ở bước này trả ra null
-    Map<Integer, Order> orderMap =
-        orders.stream()
-            .collect(Collectors.toMap(Order::getOrderId, Function.identity(), (a, b) -> a));
-    System.out.println("orderMap" + orderMap);
-    for (OrderCancelRequest item : items) {
-      Integer orderId = item.getOrderId();
-      String reason = item.getNotecancel();
-      Order order = orderMap.get(item.getOrderId());
-      // Cập nhật trạng thái đơn hàng
-      uploadOrderCancel(order, item, userId, cancelSource);
-      // Cập nhật tồn kho cho campain product và campain
+    if (items == null || items.isEmpty()) {
+      return;
     }
-    writeCancelHistory(orders, cancelSource);
+    for (OrderCancelRequest item : items) {
+      Order order = orderRepository.getOrderById(item.getOrderId());
+      if (order == null) {
+        throw new BusinessException(MessageCode.ORDER_NOT_FOUND);
+      }
+      if (order.getOrderStatus() == OrderStatus.CANCELLED) {
+        throw new BusinessException(MessageCode.ORDER_ALREADY_CANCELLED);
+      }
+      cancelorder(item, userId, cancelSource);
+    }
   }
 
-  private void writeCancelHistory(List<Order> orders, CancelSource source) {
-    for (Order order : orders) {
-      CancelHistoryConfig config = getCancelHistoryConfig(source, order.getNotecancel());
-      OrderActionLog orderActionLog = new OrderActionLog();
-      orderActionLog.setOrder_id(order.getOrderId());
-      orderActionLog.setAction(config.action());
-      orderActionLog.setRole_action(config.roleAction().toString());
-      orderActionLog.setDescription(config.description());
-      orderActionLogRepository.saveorder(orderActionLog);
-    }
+  private void createOrderTracking(Order order, CancelSource source) {
+    CancelHistoryConfig config = getCancelHistoryConfig(source, order.getNotecancel());
+    OrderTracking orderTracking = new OrderTracking();
+    orderTracking.setOrderId(order.getOrderId());
+    orderTracking.setOrderTrackingStatus(config.trackingStatus());
+    orderTracking.setBuyerMsg(config.description);
+    orderTrackingRepository.saveAll(List.of(orderTracking));
+  }
+
+  private void writeCancelHistory(Order order, CancelSource source) {
+
+    CancelHistoryConfig config = getCancelHistoryConfig(source, order.getNotecancel());
+    OrderActionLog orderActionLog = new OrderActionLog();
+    orderActionLog.setOrder_id(order.getOrderId());
+    orderActionLog.setAction(config.action());
+    orderActionLog.setRole_action(config.roleAction().toString());
+    orderActionLog.setDescription(config.description());
+    orderActionLogRepository.saveorder(orderActionLog);
   }
 
   // Hàm chi tiết sản phẩm
@@ -574,28 +565,13 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
 
   public void uploadOrderCancel(
       Order order, OrderCancelRequest request, Integer userId, CancelSource cancelSource) {
-    System.out.println("CancelSource1" + cancelSource);
     order.setNotecancel(request.getNotecancel());
     order.setOrderStatus(OrderStatus.CANCELLED);
     order.setCancelAt(LocalDateTime.now());
     // order.setOrder_status(paid ? OrderStatus.REFUND_PENDING : OrderStatus.CANCELLED);
     order.setTypeCancel(cancelSource);
     order.setCancelledBy(userId.toString());
-    System.out.println("order12" + order.getTypeCancel());
     orderRepository.uploadOrderCancel(order);
-  }
-
-  private void writeLogOrderCancel(OrderCancelRequest request) {
-    String role = "Buyer";
-    String action = "Đơn hàng bị huỷ vì" + request.getNotecancel();
-    String description = "Đơn hàng bị huỷ vì" + request.getNotecancel();
-
-    OrderActionLog orderActionLog = new OrderActionLog();
-    orderActionLog.setOrder_id(request.getOrderId());
-    orderActionLog.setAction(action);
-    orderActionLog.setRole_action(role);
-    orderActionLog.setDescription(description);
-    orderActionLogRepository.saveorder(orderActionLog);
   }
 
   // Hàm ghi vào lịch sử tác động đơn hàng khi đơn ch thanh toán
@@ -654,13 +630,8 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
                         order.getItem().stream().mapToInt(OrderItemRequest::getQuantity).sum())));
     campaignTotalQty.forEach((campaignId, totalQuantity) -> {
       try {
-        System.out.println("campainID" + campaignId);
-        System.out.println("totalquantity" + totalQuantity);
         campaignPort.decreaseTotalStock(campaignId, totalQuantity);
       } catch (Exception e) {
-        System.out.println("Loi" + e.getMessage());
-        System.out.println("Loi" + e.getStackTrace());
-
         throw new BusinessException(MessageCode.INSUFFICIENT_STOCK);
       }
     });
