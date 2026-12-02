@@ -15,6 +15,7 @@ import com.vt.cms.order.domain.enums.CancelSource;
 import com.vt.cms.order.domain.enums.OrderStatus;
 import com.vt.cms.order.domain.enums.OrderSubStatus;
 import java.util.List;
+import java.util.Map;
 
 public interface BuyerOrderService {
 
@@ -36,4 +37,6 @@ public interface BuyerOrderService {
   List<Order> getOrrderByCampaignId(Integer campaignId);
 
   void cancelOrders(List<OrderCancelRequest> items, CancelSource cancelSource, Integer userId);
+
+  Map<OrderStatus, Integer> countOrdersByStatus();
 }

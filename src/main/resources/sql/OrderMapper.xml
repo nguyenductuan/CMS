@@ -155,5 +155,12 @@
             type_cancel   = #{order.typeCancel}
         where id = #{order.orderId}
     </update>
+    <select id="countOrdersByStatus" resultType="com.vt.cms.order.application.dto.response.OrderStatusCountDto">
 
+        SELECT order_status AS statusCode,
+               COUNT(*)     AS total
+        FROM orders
+        WHERE is_deleted = 'false'
+        GROUP BY order_status
+    </select>
 </mapper>

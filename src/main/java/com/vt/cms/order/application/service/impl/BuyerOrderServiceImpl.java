@@ -512,6 +512,34 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     }
   }
 
+  @Override
+  public Map<OrderStatus, Integer> countOrdersByStatus() {
+
+    // 1. Lấy số lượng đơn hàng theo trạng thái từ database
+    List<OrderStatusCountDto> results = orderRepository.countOrdersByStatus();
+    System.out.println("results" + results);
+
+    // 2. Khởi tạo tất cả trạng thái với số lượng bằng 0
+    Map<OrderStatus, Integer> statusCounts = new LinkedHashMap<>();
+
+    for (OrderStatus status : OrderStatus.values()) {
+      statusCounts.put(status, 0);
+    }
+
+    // 3. Map kết quả database vào enum OrderStatus
+    for (OrderStatusCountDto item : results) {
+      try {
+        OrderStatus status = item.getStatusCode();
+        statusCounts.put(status, item.getTotal());
+      } catch (IllegalArgumentException e) {
+        System.out.println("Unknown status: " + item.getStatusCode());
+      }
+    }
+
+    System.out.println("statusCounts" + statusCounts);
+    return statusCounts;
+  }
+
   private void createOrderTracking(Order order, CancelSource source) {
     CancelHistoryConfig config = getCancelHistoryConfig(source, order.getNotecancel());
     OrderTracking orderTracking = new OrderTracking();

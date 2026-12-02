@@ -2,6 +2,7 @@ package com.vt.cms.order.domain.repository;
 
 import com.vt.cms.base.request.Pagerequest;
 import com.vt.cms.order.application.dto.response.OrderResponse;
+import com.vt.cms.order.application.dto.response.OrderStatusCountDto;
 import com.vt.cms.order.domain.entity.Order;
 import com.vt.cms.order.domain.enums.OrderStatus;
 import com.vt.cms.order.domain.enums.OrderSubStatus;
@@ -29,4 +30,6 @@ public interface OrderRepository {
   List<OrderResponse> getOrderByIds(@Param("orderIds") List<Integer> orderIds);
 
   List<Order> getOrderByIdd(@Param("orderIds") List<Integer> orderIds);
+
+  List<OrderStatusCountDto> countOrdersByStatus();
 }
