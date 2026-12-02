@@ -3,7 +3,7 @@ package com.vt.cms.order.domain.enums;
 public enum CancelSource {
   BUYER,
   SELLER,
-  CMS,
+  ADMIN,
   CAMPAIGN,
   SYSTEM
 }

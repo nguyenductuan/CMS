@@ -12,6 +12,7 @@ import com.vt.cms.order.application.dto.response.OrderCreateResponse;
 import com.vt.cms.order.application.dto.response.OrderDetailResponse;
 import com.vt.cms.order.application.dto.response.OrderResponse;
 import com.vt.cms.order.application.service.BuyerOrderService;
+import com.vt.cms.order.domain.enums.CancelSource;
 import com.vt.cms.security.JwtAuthenticationFilter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.servlet.http.HttpServletRequest;
@@ -60,7 +61,8 @@ public class BuyerOrderController {
   public void cancel_order(
       @RequestBody OrderCancelRequest request, HttpServletRequest httprequest) {
     Integer userId = (Integer) httprequest.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
-    buyerOrderService.cancelorder(request, userId);
+    String role = (String) httprequest.getAttribute(JwtAuthenticationFilter.ROLE_ATTRIBUTE);
+    buyerOrderService.cancelorder(request, userId, CancelSource.valueOf(role));
   }
 
   // Chi tiết đơn hàng

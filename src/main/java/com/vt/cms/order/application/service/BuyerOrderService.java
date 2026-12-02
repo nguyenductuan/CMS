@@ -29,7 +29,7 @@ public interface BuyerOrderService {
 
   List<OrderResponse> getOrderByIds(List<Integer> orderIds);
 
-  void cancelorder(OrderCancelRequest request, Integer userId);
+  void cancelorder(OrderCancelRequest request, Integer userId, CancelSource cancelSource);
 
   OrderDetailResponse orderdetail(Integer orderId);
 

@@ -22,7 +22,13 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
   private static final Set<String> PROTECTED_PATHS =
       Set.of(
-          "/v1/product/", "/v1/campain/", "/v1/b/order/", "v1/b/payment/", "/internal/webhooks/");
+          "/v1/product/",
+          "/v1/campain/",
+          "/v1/b/order/",
+          "v1/b/payment/",
+          "/internal/webhooks/",
+          "/b/v1/order/",
+          "/s/v1/order/");
 
   private final JwtService jwtService;
 

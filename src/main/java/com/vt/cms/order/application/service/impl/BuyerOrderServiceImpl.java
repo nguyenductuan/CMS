@@ -404,7 +404,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   }
 
   @Override
-  public void cancelorder(OrderCancelRequest request, Integer userId) {
+  public void cancelorder(OrderCancelRequest request, Integer userId, CancelSource cancelSource) {
     Order order = orderRepository.getOrderById(request.getOrderId());
     // tạo 1 biến check đơn đã thanh toán chưa
     boolean isPad = order.getOrderStatus() != OrderStatus.WAIT_PAYMENT;
@@ -419,10 +419,11 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
         }
       }
     }*/
+    System.out.println("cancelSource" + cancelSource);
     restoreCampaignProductStock(order); // Cập nhật lại kho campain product
     restoreCampaignStock(order); // Cập nhật lại kho campain
     // Cập nhật đơn hàng về CANCEL
-    uploadOrderCancel(order, request, userId, CancelSource.BUYER);
+    uploadOrderCancel(order, request, userId, cancelSource);
     // Ghi vào hành trình đơn haàng
     trackingService.createtracking(List.of(request.getOrderId()), OrderTrackingStatus.S007);
     // Ghi vào log lịch sử tác động
@@ -478,7 +479,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
               "Seller hủy đơn vì lý do " + reason,
               "Seller hủy đơn vì lý do " + reason);
 
-      case CMS ->
+      case ADMIN ->
           new CancelHistoryConfig(
               RoleAction.ADMIN,
               TypePersonCancel.ADMIN_CMS,
@@ -580,6 +581,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     // order.setOrder_status(paid ? OrderStatus.REFUND_PENDING : OrderStatus.CANCELLED);
     order.setTypeCancel(cancelSource);
     order.setCancelledBy(userId.toString());
+    System.out.println("order12" + order.getTypeCancel());
     orderRepository.uploadOrderCancel(order);
   }
 
