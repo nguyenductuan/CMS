@@ -521,7 +521,6 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
 
     // 1. Lấy số lượng đơn hàng theo trạng thái từ database
     List<OrderStatusCountDto> results = orderRepository.countOrdersByStatus();
-    System.out.println("results" + results);
 
     // 2. Khởi tạo tất cả trạng thái với số lượng bằng 0
     Map<OrderStatus, Integer> statusCounts = new LinkedHashMap<>();
@@ -540,7 +539,6 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
       }
     }
 
-    System.out.println("statusCounts" + statusCounts);
     return statusCounts;
   }
 

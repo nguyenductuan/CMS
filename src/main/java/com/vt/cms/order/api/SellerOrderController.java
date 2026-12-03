@@ -17,14 +17,6 @@ public class SellerOrderController {
 
   private final BuyerOrderService buyerOrderService;
 
-  //    @PutMapping("/prepared")
-  //
-  //    public ResponseEntity<APIRessponse> preparedOrder(@PathVariable Integer orderId,@Valid
-  // @RequestBody PreparedOrderRequest1 request){
-  //        log.info("API prepared order. orderId={}", orderId);
-  //        orderService.preparedOrder(request, true);
-  //        return ResponseEntity.ok(new APIRessponse(200, "Đã chọn kho, đơn hàng đang chuẩn bị"));
-  //    }
   @PostMapping("order_cancel")
   public void cancelOrder(@RequestBody OrderCancelRequest request, HttpServletRequest httpRequest) {
     log.info("API cancel order");
