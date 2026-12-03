@@ -390,43 +390,36 @@ public class CampainServiceImpl implements CampainService {
       throw new BusinessException(MessageCode.CAMPAIGN_NOT_FOUND);
     }
     CampainStatus currentStatus = campaign.getStatus();
-    boolean isValid = (currentStatus == CampainStatus.ACTIVE);
-    if (!isValid) {
+    // Job có thể chạy lại an toàn; campaign FINISHED thì không hoàn kho/hủy đơn lần nữa.
+    if (currentStatus == CampainStatus.FINISHED) return;
+    if (currentStatus != CampainStatus.ACTIVE) {
       throw new BusinessException(MessageCode.CAMPAIN_STATUS_INVALID);
     }
     campaign.setCampaignId(campaignId);
     campaign.setStatus(CampainStatus.FINISHED);
     campaign.setUpdatedBy(userId.toString());
-    campainRepository.finishCampain(campaign);
-    // Cộng lại kho khi kết thúc chiến dịch
+    int finished = campainRepository.finishCampain(campaign);
+    if (finished == 0) {
+      Campain latest = campainRepository.getCampainById(campaignId);
+      if (latest != null && latest.getStatus() == CampainStatus.FINISHED) return;
+      throw new BusinessException(MessageCode.CAMPAIN_STATUS_INVALID);
+    }
+    // Hủy đơn WAIT_PAYMENT qua đúng cancelorder: cập nhật trạng thái, hoàn kho theo order item,
+    // ghi order_action_log và order_tracking. Sau đó mới hoàn phần tồn còn lại của campaign.
+    List<Order> pendingOrders = orderRepository.getOrrderByCampaignId(campaignId).stream()
+        .filter(order -> OrderStatus.WAIT_PAYMENT.equals(order.getOrderStatus()))
+        .toList();
+    List<OrderCancelRequest> cancelRequests = pendingOrders.stream().map(order -> {
+      OrderCancelRequest request = new OrderCancelRequest();
+      request.setOrderId(order.getOrderId());
+      request.setNotecancel("Chiến dịch kết thúc");
+      return request;
+    }).toList();
+    buyerOrderService.cancelOrders(cancelRequests, CancelSource.CAMPAIGN, userId);
+    // Trả lại tồn chiến dịch còn lại sau khi hủy đơn chờ thanh toán.
     List<CampaignProductResponse> campaignProducts =
         campainProductRepository.findCampainProductById(campaignId);
     updateStockSku(campaignProducts, false);
-    // TODO: Xử lý đơn hàng khi hủy chiến dịch
-    // Lấy danh sách đơn hàng có trạng thái chờ thanh toán qua campaignID
-    List<Order> ordercampaign =
-        orderRepository.getOrrderByCampaignId(campaignId).stream()
-            .filter(order -> OrderStatus.WAIT_PAYMENT.equals(order.getOrderStatus()))
-            .toList();
-    System.out.println("ordercampaign" + ordercampaign);
-    //    List<Integer> orderIds =
-    //        ordercampaign.stream()
-    //            .filter(order -> order.getStatus() == OrderStatus.WAIT_PAYMENT)
-    //            .map(OrderResponse::getId)
-    //            .collect(Collectors.toList());
-    List<OrderCancelRequest> items =
-        ordercampaign.stream()
-            .map(order -> {
-              OrderCancelRequest item = new OrderCancelRequest();
-              item.setOrderId(order.getOrderId());
-              item.setNotecancel("Chiến dịch kết thúc");
-              return item;
-            })
-            .toList();
-
-    if (!items.isEmpty()) {
-      buyerOrderService.cancelOrders(items, CancelSource.CAMPAIGN, userId);
-    }
   }
 
   //
