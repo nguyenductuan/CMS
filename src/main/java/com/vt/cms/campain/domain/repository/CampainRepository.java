@@ -6,6 +6,7 @@ import com.vt.cms.campain.domain.enity.Campain;
 import com.vt.cms.campain.domain.enums.CampainStatus;
 import java.util.Collection;
 import java.util.List;
+import java.time.LocalDateTime;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -19,7 +20,9 @@ public interface CampainRepository {
 
   void savecampain(Campain campain);
 
-  void finishCampain(Campain campain);
+  int finishCampain(Campain campain);
+
+  List<Integer> findExpiredActiveCampaignIds(@Param("now") LocalDateTime now);
 
   int updatestatus(
       @Param("campain_id") Integer campainId,
