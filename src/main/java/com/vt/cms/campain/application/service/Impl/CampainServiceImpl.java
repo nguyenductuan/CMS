@@ -374,6 +374,7 @@ public class CampainServiceImpl implements CampainService {
     updateStockSku(campaignProducts, false);
   }
 
+  @Transactional
   public void finishCampain(Integer campaignId, Integer userId) {
     /**
      * Cập nhật trnajg thái campain thành FINISH Lấy danh sách đơn hàng c trạng thái Chờ thanh toán
