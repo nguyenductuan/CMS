@@ -90,7 +90,7 @@ public class OrderFulfillmentService {
             int changed = jdbcTemplate.update("""
                 UPDATE orders SET order_status = 'SHIPPING', shipping_status_code = '500',
                        shipped_at = COALESCE(shipped_at, NOW())
-                 WHERE id = ? AND order_status IN ('PREPARING', 'WAITING_FOR_DELIVERY')
+                 WHERE id = ? AND order_status IN ('PREPARING', 'WAIT_SHIPPING', 'WAITING_FOR_DELIVERY')
                 """, orderId);
             if (changed == 0) throw new ResponseStatusException(HttpStatus.CONFLICT, "Đơn không ở trạng thái chờ bàn giao");
             trackingService.createtracking(List.of(orderId), OrderTrackingStatus.S500);
