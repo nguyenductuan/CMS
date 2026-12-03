@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Param;
 public interface CampainProductRepository {
   List<CampaignProductResponse> findCampainProductById(@Param("campaign_id") Integer campaignId);
 
-  int restoreStock(@Param("skuId") Integer skuId, @Param("quantity") Integer quantity);
+  int restoreStock(@Param("campaignId") Integer campaignId, @Param("skuId") Integer skuId, @Param("quantity") Integer quantity);
 
   List<CampainProduct> findCampaignProductByCampaignIdIn(Collection<Integer> ids);
 
