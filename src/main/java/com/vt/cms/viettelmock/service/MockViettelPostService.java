@@ -33,6 +33,26 @@ public class MockViettelPostService {
         return response;
     }
 
+    public synchronized MockShipmentResponse updateStatus(String orderNumber, Integer status) {
+        MockShipmentResponse current = get(orderNumber);
+        if (status == null
+                || !((current.status() == 200 && status == 500)
+                || (current.status() == 500 && status == 501))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Chỉ cho phép chuyển trạng thái 200->500 hoặc 500->501");
+        }
+
+        String statusName = status == 500
+                ? "Đang giao hàng - Đơn hàng đang trên đường giao tới bạn"
+                : "Giao hàng thành công";
+        MockShipmentResponse updated = new MockShipmentResponse(
+                current.orderNumber(), current.orderReference(), status, statusName,
+                current.receiverName(), current.receiverPhone(), current.receiverAddress(),
+                current.codAmount(), current.weight(), LocalDateTime.now());
+        shipments.put(orderNumber, updated);
+        return updated;
+    }
+
     public MockShipmentResponse get(String orderNumber) {
         MockShipmentResponse response = shipments.get(orderNumber);
         if (response == null) {
