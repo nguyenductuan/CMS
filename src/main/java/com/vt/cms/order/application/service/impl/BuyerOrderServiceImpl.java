@@ -404,17 +404,29 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   }
 
   @Override
+  @Transactional
   public void cancelorder(OrderCancelRequest request, Integer userId, CancelSource cancelSource) {
+    if (request == null || request.getOrderId() == null || cancelSource == null || userId == null) {
+      throw new BusinessException(MessageCode.INVALID_ORDER);
+    }
+
     Order order = orderRepository.getOrderById(request.getOrderId());
-    // tạo 1 biến check đơn đã thanh toán chưa
-    boolean isPad = order.getOrderStatus() != OrderStatus.WAIT_PAYMENT;
-    restoreCampaignProductStock(order); // Cập nhật lại kho campain product
-    restoreCampaignStock(order); // Cập nhật lại kho campain
-    // Cập nhật đơn hàng về CANCEL
+    if (order == null) {
+      throw new BusinessException(MessageCode.ORDER_NOT_FOUND);
+    }
+    if (order.getOrderStatus() == OrderStatus.CANCELLED) {
+      throw new BusinessException(MessageCode.ORDER_ALREADY_CANCELLED);
+    }
+
+    // Đánh dấu hủy bằng UPDATE có điều kiện để chỉ một request được quyền xử lý đơn.
+    // Nếu request khác đã hủy đơn trước đó, UPDATE trả về 0 và toàn bộ transaction bị rollback.
     uploadOrderCancel(order, request, userId, cancelSource);
-    // Ghi lịch sử tác động đơn hàng
+
+    // Chỉ hoàn kho sau khi cập nhật trạng thái hủy thành công.
+    restoreCampaignProductStock(order);
+    restoreCampaignStock(order);
+
     writeCancelHistory(order, cancelSource);
-    // Ghi vào hành trình đơn haàng
     createOrderTracking(order, cancelSource);
   }
 
@@ -501,13 +513,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
       return;
     }
     for (OrderCancelRequest item : items) {
-      Order order = orderRepository.getOrderById(item.getOrderId());
-      if (order == null) {
-        throw new BusinessException(MessageCode.ORDER_NOT_FOUND);
-      }
-      if (order.getOrderStatus() == OrderStatus.CANCELLED) {
-        throw new BusinessException(MessageCode.ORDER_ALREADY_CANCELLED);
-      }
+      // Dùng chung một luồng kiểm tra và hủy đơn cho API đơn lẻ và hủy theo Campaign.
       cancelorder(item, userId, cancelSource);
     }
   }
