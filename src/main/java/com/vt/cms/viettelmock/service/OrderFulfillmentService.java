@@ -3,6 +3,7 @@ package com.vt.cms.viettelmock.service;
 import com.vt.cms.order.domain.enums.OrderStatus;
 import com.vt.cms.viettelmock.dto.MockCreateShipmentRequest;
 import com.vt.cms.viettelmock.dto.MockShipmentResponse;
+import com.vt.cms.viettelmock.client.ViettelPostMockClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -17,6 +18,7 @@ import java.util.List;
 public class OrderFulfillmentService {
     private final JdbcTemplate jdbcTemplate;
     private final MockViettelPostService mockViettelPostService;
+    private final ViettelPostMockClient viettelPostMockClient;
 
     public record PrepareOrdersRequest(List<Integer> orderIds, String warehouseCode) {}
     public record PrepareOrderResult(Integer orderId, String trackingNumber, Integer carrierStatus) {}
@@ -51,7 +53,7 @@ public class OrderFulfillmentService {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Đơn không ở trạng thái chờ chuẩn bị: " + orderId);
             }
 
-            MockShipmentResponse shipment = mockViettelPostService.create(new MockCreateShipmentRequest(
+            MockShipmentResponse shipment = viettelPostMockClient.createShipment(new MockCreateShipmentRequest(
                     String.valueOf(orderId), (String) row[4], (String) row[5], (String) row[6],
                     row[1] == null ? 0L : ((java.math.BigDecimal) row[1]).longValue(), (Integer) row[2]));
 
