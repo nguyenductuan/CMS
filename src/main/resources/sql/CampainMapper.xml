@@ -44,12 +44,16 @@
 
     <update id="finishCampain">
         UPDATE campaign
-        SET status     = #{status},
-            updated_at = NOW(),
-            updated_by = #{updatedBy}
-                AND is_deleted = 'false'
-                AND status = 'APPROVED'
+        SET status = #{status}, updated_at = NOW(), updated_by = #{updatedBy}
+        WHERE id = #{campaignId} AND is_deleted = 'false' AND status = 'ACTIVE'
     </update>
+
+    <select id="findExpiredActiveCampaignIds" resultType="int">
+        SELECT id FROM campaign
+        WHERE status = 'ACTIVE' AND is_deleted = 'false' AND end_time IS NOT NULL
+          AND end_time &lt;= #{now}
+        ORDER BY end_time ASC, id ASC
+    </select>
     <select id="findAllCampainByIds"
             parameterType="java.util.Set"
             resultType="com.vt.cms.campain.domain.enity.Campain">
