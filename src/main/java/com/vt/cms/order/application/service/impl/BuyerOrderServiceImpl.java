@@ -447,18 +447,14 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
 
   // Hàm cộng lại cho stock campain
   public void restoreCampaignProductStock(Order order) {
-    // Lấy ra số lượng đã mua của từng sku trong bảng orderitem
+    // Hoàn đúng SKU trong đúng campaign; cùng một SKU có thể xuất hiện ở nhiều campaign.
     List<OrderItem> orderItems = orderItemRepository.findorderitem1(order.getOrderId());
-    System.out.println("Orderitemss" + orderItems);
-    // lấy ra được thông tin id campainproduct để cộng lại
-    Map<Integer, Integer> restoreMap =
-        orderItems.stream()
-            .collect(
-                Collectors.groupingBy(
-                    OrderItem::getSkuId, Collectors.summingInt(OrderItem::getQuantity)));
-    restoreMap.forEach((skuId, quantity) -> {
-      // TODO Check lại sao không dùng được qua port
-      campainProductRepository.restoreStock(skuId, quantity);
+    Map<String, Integer> restoreMap = orderItems.stream().collect(Collectors.groupingBy(
+        item -> item.getCampaignId() + ":" + item.getSkuId(),
+        Collectors.summingInt(OrderItem::getQuantity)));
+    restoreMap.forEach((key, quantity) -> {
+      String[] ids = key.split(":");
+      campainProductRepository.restoreStock(Integer.valueOf(ids[0]), Integer.valueOf(ids[1]), quantity);
     });
   }
 
