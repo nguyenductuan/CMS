@@ -46,13 +46,14 @@ public class OrderFulfillmentService {
             Object[] row = rows.get(0);
             String currentStatus = (String) row[3];
             if (!OrderStatus.WAIT_SHIPPING.name().equals(currentStatus)
+                    && !OrderStatus.WAIT_SHIPPING.getCode().equals(currentStatus)
                     && !OrderStatus.PREPARING.name().equals(currentStatus)) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Đơn không ở trạng thái chờ chuẩn bị: " + orderId);
             }
 
             MockShipmentResponse shipment = mockViettelPostService.create(new MockCreateShipmentRequest(
                     String.valueOf(orderId), (String) row[4], (String) row[5], (String) row[6],
-                    ((java.math.BigDecimal) row[1]).longValue(), (Integer) row[2]));
+                    row[1] == null ? 0L : ((java.math.BigDecimal) row[1]).longValue(), (Integer) row[2]));
 
             jdbcTemplate.update("""
                 UPDATE orders
@@ -74,7 +75,6 @@ public class OrderFulfillmentService {
                     "Chỉ cho phép chuyển trạng thái 200->500 hoặc 500->501; hiện tại=" + current);
         }
 
-        MockShipmentResponse updated = mockViettelPostService.updateStatus(orderNumber, nextStatus);
         Integer orderId;
         try { orderId = Integer.valueOf(shipment.orderReference()); }
         catch (NumberFormatException ex) {
@@ -98,7 +98,7 @@ public class OrderFulfillmentService {
             if (changed == 0) throw new ResponseStatusException(HttpStatus.CONFLICT, "Đơn chưa ở trạng thái đang giao");
             insertTracking(orderId, "S501", "ViettelPost giao hàng thành công");
         }
-        return updated;
+        return mockViettelPostService.updateStatus(orderNumber, nextStatus);
     }
 
     private void insertTracking(Integer orderId, String status, String message) {
