@@ -1,0 +1,32 @@
+package com.vt.cms.viettelmock.controller;
+
+import com.vt.cms.viettelmock.dto.MockShipmentResponse;
+import com.vt.cms.viettelmock.service.OrderFulfillmentService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequiredArgsConstructor
+@ConditionalOnProperty(prefix = "viettel.mock", name = "enabled", havingValue = "true")
+public class OrderFulfillmentController {
+    private final OrderFulfillmentService fulfillmentService;
+
+    @PostMapping("/s/v1/orders/prepare")
+    @ResponseStatus(HttpStatus.OK)
+    public List<OrderFulfillmentService.PrepareOrderResult> prepare(
+            @RequestBody OrderFulfillmentService.PrepareOrdersRequest request) {
+        return fulfillmentService.prepare(request);
+    }
+
+    @PutMapping("/internal/mock/viettelpost/orders/{orderNumber}/status")
+    public MockShipmentResponse updateStatus(
+            @PathVariable String orderNumber, @RequestBody UpdateShipmentStatusRequest request) {
+        return fulfillmentService.updateShipmentStatus(orderNumber, request.status());
+    }
+
+    public record UpdateShipmentStatusRequest(Integer status) {}
+}
