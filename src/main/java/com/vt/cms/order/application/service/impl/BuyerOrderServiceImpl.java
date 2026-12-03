@@ -418,9 +418,11 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
       throw new BusinessException(MessageCode.ORDER_ALREADY_CANCELLED);
     }
 
-    // Đánh dấu hủy bằng UPDATE có điều kiện để chỉ một request được quyền xử lý đơn.
-    // Nếu request khác đã hủy đơn trước đó, UPDATE trả về 0 và toàn bộ transaction bị rollback.
-    uploadOrderCancel(order, request, userId, cancelSource);
+    // UPDATE có điều kiện là chốt chống race-condition; chỉ một request có thể hủy đơn.
+    int updated = uploadOrderCancel(order, request, userId, cancelSource);
+    if (updated == 0) {
+      throw new BusinessException(MessageCode.ORDER_ALREADY_CANCELLED);
+    }
 
     // Chỉ hoàn kho sau khi cập nhật trạng thái hủy thành công.
     restoreCampaignProductStock(order);
@@ -597,7 +599,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     return orderDetailResponse;
   }
 
-  public void uploadOrderCancel(
+  private int uploadOrderCancel(
       Order order, OrderCancelRequest request, Integer userId, CancelSource cancelSource) {
     order.setNotecancel(request.getNotecancel());
     order.setOrderStatus(OrderStatus.CANCELLED);
@@ -605,7 +607,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     // order.setOrder_status(paid ? OrderStatus.REFUND_PENDING : OrderStatus.CANCELLED);
     order.setTypeCancel(cancelSource);
     order.setCancelledBy(userId.toString());
-    orderRepository.uploadOrderCancel(order);
+    return orderRepository.uploadOrderCancel(order);
   }
 
   // Hàm ghi vào lịch sử tác động đơn hàng khi đơn ch thanh toán
