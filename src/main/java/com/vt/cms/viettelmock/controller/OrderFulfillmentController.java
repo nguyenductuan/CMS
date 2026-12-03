@@ -24,6 +24,13 @@ public class OrderFulfillmentController {
         return fulfillmentService.prepare(request);
     }
 
+    @PutMapping("/s/v1/orders/{orderId}/shipping-address")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void saveShippingAddress(
+            @PathVariable Integer orderId,
+            @Valid @RequestBody OrderFulfillmentService.ShippingAddressRequest request) {
+        fulfillmentService.saveShippingAddress(orderId, request);
+    }
     @PutMapping("/internal/mock/viettelpost/orders/{orderNumber}/status")
     public MockShipmentResponse updateStatus(
             @PathVariable String orderNumber, @Valid @RequestBody UpdateShipmentStatusRequest request) {
