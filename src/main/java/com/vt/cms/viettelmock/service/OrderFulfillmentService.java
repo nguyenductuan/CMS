@@ -1,6 +1,8 @@
 package com.vt.cms.viettelmock.service;
 
 import com.vt.cms.order.domain.enums.OrderStatus;
+import com.vt.cms.order.domain.enums.OrderTrackingStatus;
+import com.vt.cms.tracking.application.service.TrackingService;
 import com.vt.cms.viettelmock.dto.MockCreateShipmentRequest;
 import com.vt.cms.viettelmock.dto.MockShipmentResponse;
 import com.vt.cms.viettelmock.client.ViettelPostMockClient;
@@ -19,6 +21,7 @@ public class OrderFulfillmentService {
     private final JdbcTemplate jdbcTemplate;
     private final MockViettelPostService mockViettelPostService;
     private final ViettelPostMockClient viettelPostMockClient;
+    private final TrackingService trackingService;
 
     public record PrepareOrdersRequest(List<Integer> orderIds, String warehouseCode) {}
     public record PrepareOrderResult(Integer orderId, String trackingNumber, Integer carrierStatus) {}
@@ -63,7 +66,7 @@ public class OrderFulfillmentService {
                        tracking_number = ?, shipping_status_code = '100'
                  WHERE id = ?
                 """, OrderStatus.PREPARING.name(), request.warehouseCode(), shipment.orderNumber(), orderId);
-            insertTracking(orderId, "S008", "Nhà bán chuẩn bị hàng thành công, đã tạo vận đơn ViettelPost");
+            trackingService.createtracking(List.of(orderId), OrderTrackingStatus.S008);
             return new PrepareOrderResult(orderId, shipment.orderNumber(), shipment.status());
         }).toList();
     }
@@ -90,7 +93,7 @@ public class OrderFulfillmentService {
                  WHERE id = ? AND order_status IN ('PREPARING', 'WAITING_FOR_DELIVERY')
                 """, orderId);
             if (changed == 0) throw new ResponseStatusException(HttpStatus.CONFLICT, "Đơn không ở trạng thái chờ bàn giao");
-            insertTracking(orderId, "S500", "ViettelPost bắt đầu giao hàng");
+            trackingService.createtracking(List.of(orderId), OrderTrackingStatus.S500);
         } else {
             int changed = jdbcTemplate.update("""
                 UPDATE orders SET order_status = 'DELIVERED', shipping_status_code = '501',
@@ -98,15 +101,9 @@ public class OrderFulfillmentService {
                  WHERE id = ? AND order_status = 'SHIPPING'
                 """, orderId);
             if (changed == 0) throw new ResponseStatusException(HttpStatus.CONFLICT, "Đơn chưa ở trạng thái đang giao");
-            insertTracking(orderId, "S501", "ViettelPost giao hàng thành công");
+            trackingService.createtracking(List.of(orderId), OrderTrackingStatus.S501);
         }
         return mockViettelPostService.updateStatus(orderNumber, nextStatus);
     }
 
-    private void insertTracking(Integer orderId, String status, String message) {
-        jdbcTemplate.update("""
-            INSERT INTO order_tracking (order_id, order_tracking_status, buyer_msg, created_at)
-            VALUES (?, ?, ?, NOW())
-            """, orderId, status, message);
-    }
 }
