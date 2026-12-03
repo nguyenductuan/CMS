@@ -98,6 +98,7 @@
                             ON ot.sku_id = ps.id
                  INNER JOIN campain_product cp
                             ON ps.id = cp.sku_id
+                           AND cp.campaign_id = o.campaign_id
         WHERE o.is_deleted = 'false'
           AND EXISTS (SELECT 1
                       FROM campain_product cp
