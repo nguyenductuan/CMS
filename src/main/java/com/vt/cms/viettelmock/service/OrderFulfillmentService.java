@@ -11,6 +11,8 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -26,6 +28,26 @@ public class OrderFulfillmentService {
 
     public record PrepareOrdersRequest(List<Integer> orderIds, String warehouseCode) {}
     public record PrepareOrderResult(Integer orderId, String trackingNumber, Integer carrierStatus) {}
+    public record ShippingAddressRequest(@NotBlank @Size(max = 150) String receiverName, @NotBlank @Size(max = 30) String receiverPhone, @Size(max = 120) String province, @Size(max = 120) String district, @Size(max = 120) String ward, @NotBlank @Size(max = 500) String addressDetail) {}
+
+    @Transactional
+    public void saveShippingAddress(Integer orderId, ShippingAddressRequest request) {
+        if (orderId == null || orderId <= 0 || request == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Thông tin địa chỉ giao hàng không hợp lệ");
+        Integer exists = jdbcTemplate.query("SELECT id FROM orders WHERE id = ? FOR UPDATE",
+                rs -> rs.next() ? rs.getInt(1) : null, orderId);
+        if (exists == null) throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy đơn hàng: " + orderId);
+        String fullAddress = java.util.stream.Stream.of(request.addressDetail(), request.ward(), request.district(), request.province())
+                .filter(value -> value != null && !value.isBlank()).map(String::trim)
+                .collect(java.util.stream.Collectors.joining(", "));
+        jdbcTemplate.update("""
+                INSERT INTO shipping_address (order_id, receiver_name, receiver_phone, province, district, ward, address_detail, full_address, created_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+                ON DUPLICATE KEY UPDATE receiver_name = VALUES(receiver_name), receiver_phone = VALUES(receiver_phone),
+                    province = VALUES(province), district = VALUES(district), ward = VALUES(ward),
+                    address_detail = VALUES(address_detail), full_address = VALUES(full_address), updated_at = NOW()
+                """, orderId, request.receiverName().trim(), request.receiverPhone().trim(), request.province(),
+                request.district(), request.ward(), request.addressDetail().trim(), fullAddress);
+    }
 
     @Transactional
     public List<PrepareOrderResult> prepare(PrepareOrdersRequest request) {
