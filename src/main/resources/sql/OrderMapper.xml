@@ -153,7 +153,8 @@
             canceled_by   = #{order.cancelledBy},
             cancel_at     = #{order.cancelAt},
             type_cancel   = #{order.typeCancel}
-        where id = #{order.orderId}
+        WHERE id = #{order.orderId}
+          AND order_status <> 'CANCELLED'
     </update>
     <select id="countOrdersByStatus" resultType="com.vt.cms.order.application.dto.response.OrderStatusCountDto">
 
