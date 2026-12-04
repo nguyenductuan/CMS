@@ -375,7 +375,7 @@ public class CampainServiceImpl implements CampainService {
   }
 
   @Transactional
-  public void finishCampain(Integer campaignId, Integer userId) {
+  public void finishCampain(Integer campaignId, Integer userId, String role) {
     /**
      * Cập nhật trnajg thái campain thành FINISH Lấy danh sách đơn hàng c trạng thái Chờ thanh toán
      * Lấy danh sách đơn hàng Chờ giao, Đang giao, Đã giao, Dã hoàn thành Hủy đơn haàng đối với đơn
@@ -407,71 +407,28 @@ public class CampainServiceImpl implements CampainService {
     }
     // Hủy đơn WAIT_PAYMENT qua đúng cancelorder: cập nhật trạng thái, hoàn kho theo order item,
     // ghi order_action_log và order_tracking. Sau đó mới hoàn phần tồn còn lại của campaign.
-    List<Order> pendingOrders = orderRepository.getOrrderByCampaignId(campaignId).stream()
-        .filter(order -> OrderStatus.WAIT_PAYMENT.equals(order.getOrderStatus()))
-        .toList();
-    List<OrderCancelRequest> cancelRequests = pendingOrders.stream().map(order -> {
-      OrderCancelRequest request = new OrderCancelRequest();
-      request.setOrderId(order.getOrderId());
-      request.setNotecancel("Chiến dịch kết thúc");
-      return request;
-    }).toList();
-    buyerOrderService.cancelOrders(cancelRequests, CancelSource.CAMPAIGN, userId);
+    List<Order> pendingOrders =
+        orderRepository.getOrrderByCampaignId(campaignId).stream()
+            .filter(order -> OrderStatus.WAIT_PAYMENT.equals(order.getOrderStatus()))
+            .toList();
+    List<OrderCancelRequest> cancelRequests =
+        pendingOrders.stream()
+            .map(order -> {
+              OrderCancelRequest request = new OrderCancelRequest();
+              request.setOrderId(order.getOrderId());
+              request.setNotecancel("Chiến dịch kết thúc");
+              return request;
+            })
+            .toList();
+    System.out.println("role: " + role);
+    if ("SELLER".equals(role)) {
+      buyerOrderService.cancelOrders(cancelRequests, CancelSource.CAMPAIGN, userId);
+    } else {
+      buyerOrderService.cancelOrders(cancelRequests, CancelSource.SYSTEM, userId);
+    }
     // Trả lại tồn chiến dịch còn lại sau khi hủy đơn chờ thanh toán.
     List<CampaignProductResponse> campaignProducts =
         campainProductRepository.findCampainProductById(campaignId);
     updateStockSku(campaignProducts, false);
   }
-
-  //
-  //  private void updateOrderCancelStatus(List<Order> orders, boolean isSeller) {
-  //    LocalDateTime now = LocalDateTime.now();
-  //    String actionLog =
-  //        isSeller
-  //            ? "Seller hủy đơn vì lý do: Chiến dịch kết thúc"
-  //            : "Admin hủy đơn vì lý do: Chiến dịch kết thúc";
-  //    if (!orders.isEmpty()) {
-  //      orders.forEach(o -> {
-  //        Long orderId = o.getId();
-  //        Long campaignId = o.getCampaignId();
-  //        Long productId = o.getProductId();
-  //        List<OrderItem> orderItems = orderItemRepository.findByOrderId(orderId);
-  //        Integer totalQuantity = 0;
-  //        for (OrderItem item : orderItems) {
-  //          Long skuId = item.getSkuId();
-  //          Integer quantity = 0;
-  //          if (item.getQuantity() != null) {
-  //            quantity = item.getQuantity();
-  //            totalQuantity += quantity;
-  //          }
-  //          if (quantity != 0)
-  //            campaignProductRepository.updateStockCampaign(skuId, campaignId, productId,
-  // quantity);
-  //        }
-  //        if (totalQuantity != 0) {
-  //          Campaign campaign = getCampaignByIdV2(campaignId);
-  //          if (campaign != null) {
-  //            campaign.setTotalStock(totalQuantity + campaign.getTotalStock());
-  //            saveCampaignV2(campaign);
-  //          }
-  //        }
-  //        o.setOrderStatus(OrderStatus.CANCELLED);
-  //        o.setCancelAt(now);
-  //        o.setCancelReason("Chiến dịch kết thúc");
-  //        o.setCancelBy(getCurrentUserIdString());
-  //        o.setTypePersonCancel(isSeller ? TypePersonCancel.SELLER : TypePersonCancel.ADMIN_CMS);
-  //
-  //        orderActionSendLog.sendOrderActionLog(
-  //            OrderActionLogEvent.builder()
-  //                .orderId(orderId)
-  //                .createdAt(LocalDateTime.now())
-  //                .roleAction(isSeller ? RoleAction.SELLER : RoleAction.ADMIN)
-  //                .action(actionLog)
-  //                .description(actionLog)
-  //                .build());
-  //      });
-  //      orderRepository.saveAll(orders);
-  //    }
-  //  }
-
 }

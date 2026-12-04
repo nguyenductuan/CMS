@@ -65,7 +65,8 @@ public class CampainController {
       @PathVariable("id") Integer campaignId, HttpServletRequest request) {
     log.info("Start finish Campain");
     Integer userID = (Integer) request.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
-    campainService.finishCampain(campaignId, userID);
+    String role = (String) request.getAttribute(JwtAuthenticationFilter.ROLE_ATTRIBUTE);
+    campainService.finishCampain(campaignId, userID, role);
     return ResponseEntity.ok(new APIRessponse(200, "Kết thúc chiến dịch thành công"));
   }
 

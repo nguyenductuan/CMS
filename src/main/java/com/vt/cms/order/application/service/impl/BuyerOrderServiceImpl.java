@@ -406,10 +406,10 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   @Override
   @Transactional
   public void cancelorder(OrderCancelRequest request, Integer userId, CancelSource cancelSource) {
+    System.out.println("cancelSource1: " + cancelSource);
     if (request == null || request.getOrderId() == null || cancelSource == null || userId == null) {
       throw new BusinessException(MessageCode.INVALID_ORDER);
     }
-
     Order order = orderRepository.getOrderById(request.getOrderId());
     if (order == null) {
       throw new BusinessException(MessageCode.ORDER_NOT_FOUND);
@@ -417,7 +417,6 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     if (order.getOrderStatus() == OrderStatus.CANCELLED) {
       throw new BusinessException(MessageCode.ORDER_ALREADY_CANCELLED);
     }
-
     // UPDATE có điều kiện là chốt chống race-condition; chỉ một request có thể hủy đơn.
     int updated = uploadOrderCancel(order, request, userId, cancelSource);
     if (updated == 0) {
@@ -449,12 +448,16 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   public void restoreCampaignProductStock(Order order) {
     // Hoàn đúng SKU trong đúng campaign; cùng một SKU có thể xuất hiện ở nhiều campaign.
     List<OrderItem> orderItems = orderItemRepository.findorderitem1(order.getOrderId());
-    Map<String, Integer> restoreMap = orderItems.stream().collect(Collectors.groupingBy(
-        item -> item.getCampaignId() + ":" + item.getSkuId(),
-        Collectors.summingInt(OrderItem::getQuantity)));
+    Map<String, Integer> restoreMap =
+        orderItems.stream()
+            .collect(
+                Collectors.groupingBy(
+                    item -> item.getCampaignId() + ":" + item.getSkuId(),
+                    Collectors.summingInt(OrderItem::getQuantity)));
     restoreMap.forEach((key, quantity) -> {
       String[] ids = key.split(":");
-      campainProductRepository.restoreStock(Integer.valueOf(ids[0]), Integer.valueOf(ids[1]), quantity);
+      campainProductRepository.restoreStock(
+          Integer.valueOf(ids[0]), Integer.valueOf(ids[1]), quantity);
     });
   }
 
@@ -507,6 +510,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   @Transactional
   public void cancelOrders(
       List<OrderCancelRequest> items, CancelSource cancelSource, Integer userId) {
+    System.out.println("cancelSource2: " + cancelSource);
     if (items == null || items.isEmpty()) {
       return;
     }
@@ -543,7 +547,9 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   }
 
   private void createOrderTracking(Order order, CancelSource source) {
+    System.out.println("source: " + source);
     CancelHistoryConfig config = getCancelHistoryConfig(source, order.getNotecancel());
+    System.out.println("config: " + config);
     OrderTracking orderTracking = new OrderTracking();
     orderTracking.setOrderId(order.getOrderId());
     orderTracking.setOrderTrackingStatus(config.trackingStatus());

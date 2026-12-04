@@ -147,6 +147,7 @@
     </update>
 
     <update id="uploadOrderCancel">
+    <![CDATA[
         UPDATE orders
         SET order_status  = #{order.orderStatus},
             cancel_reason = #{order.notecancel},
@@ -155,7 +156,8 @@
             type_cancel   = #{order.typeCancel}
         WHERE id = #{order.orderId}
           AND order_status <> 'CANCELLED'
-    </update>
+        ]]>
+</update>
     <select id="countOrdersByStatus" resultType="com.vt.cms.order.application.dto.response.OrderStatusCountDto">
 
         SELECT order_status AS statusCode,
