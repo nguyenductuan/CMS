@@ -35,4 +35,9 @@ public class OrderResponse {
   private OrderSubStatus subStatus;
   private LocalDateTime expectedDeliveryFrom;
   private LocalDateTime expectedDeliveryTo;
+  private String receiverName;
+  private String receiverPhone;
+  private String fullAddress;
+  private String totalWeight;
+  private String tracking_number;
 }

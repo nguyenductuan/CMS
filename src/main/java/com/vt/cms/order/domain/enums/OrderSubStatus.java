@@ -6,7 +6,7 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum OrderSubStatus {
-  PREPARING("Chờ giao hàng"),
-  ;
+  WAIT_SHIPPING("Chờ chuẩn bị lấy hàng"),
+  PREPARING("Đã chuẩn bị hàng");
   private final String value;
 }

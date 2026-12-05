@@ -14,20 +14,29 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum OrderTrackingStatus {
-  S001("001", OrderStatus.WAIT_PAYMENT, "Khách hàng tạo đơn trên hệ thống F2C, đơn hàng đang chờ thanh toán"),
+  S001(
+      "001",
+      OrderStatus.WAIT_PAYMENT,
+      "Khách hàng tạo đơn trên hệ thống F2C, đơn hàng đang chờ thanh toán"),
   S002("002", OrderStatus.WAIT_PAYMENT, "Đơn sinh mã thanh toán thất bại, Đang chờ thanh toán lại"),
-  S003("003", OrderStatus.CANCELLED, "Đơn hàng quá hạn thanh toán, đã được hủy bởi F2C sau khi hết hạn thanh toán"),
+  S003(
+      "003",
+      OrderStatus.CANCELLED,
+      "Đơn hàng quá hạn thanh toán, đã được hủy bởi F2C sau khi hết hạn thanh toán"),
   S005("005", OrderStatus.WAIT_SHIPPING, "Nhà bán đang chuẩn bị hàng"),
   S006("006", OrderStatus.CANCELLED, "Đơn hàng được hủy bởi Seller"),
   S007("007", OrderStatus.CANCELLED, "Đơn hàng được hủy bởi khách hàng"),
-  S008("008", OrderStatus.WAIT_SHIPPING, "Nhà bán chuẩn bị hàng thành công, đang chờ đơn vị vận chuyển"),
+  S008(
+      "008",
+      OrderStatus.WAIT_SHIPPING,
+      "Nhà bán chuẩn bị hàng thành công, đang chờ đơn vị vận chuyển"),
   S009("009", OrderStatus.CANCELLED, "Đơn hàng được hủy bởi admin"),
   S010("010", OrderStatus.CANCELLED, "Đơn hàng được hủy bởi hệ thống"),
   S101("101", OrderStatus.CANCELLED, "Đơn hàng được hủy bởi VTP"),
   S102("102", OrderStatus.WAIT_SHIPPING, "Lấy hàng thất bại"),
   S103("103", OrderStatus.WAIT_SHIPPING, "Đơn hàng giao cho bưu cục"),
   S104("104", OrderStatus.WAIT_SHIPPING, "Đơn hàng đã giao cho bưu tá"),
-  S200("200", OrderStatus.PREPARING, "ViettelPost đã tiếp nhận vận đơn"),
+  S200("200", OrderStatus.WAIT_SHIPPING, "ViettelPost đã tiếp nhận vận đơn"),
   S201("201", OrderStatus.CANCELLED, "Đơn hàng được hủy bởi VTP"),
   S202("202", OrderStatus.SHIPPING, "Đơn hàng đã đến Việt Nam - chưa thông quan"),
   S300("300", OrderStatus.SHIPPING, "Đơn hàng đã đến Việt Nam"),
@@ -55,6 +64,8 @@ public enum OrderTrackingStatus {
   private final String buyerMsg;
 
   public static Optional<OrderTrackingStatus> fromEvtpStatus(String evtpStatus) {
-    return Arrays.stream(values()).filter(status -> status.getValue().equals(evtpStatus)).findFirst();
+    return Arrays.stream(values())
+        .filter(status -> status.getValue().equals(evtpStatus))
+        .findFirst();
   }
 }

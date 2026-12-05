@@ -6,6 +6,7 @@ import com.vt.cms.model.dto.page.PagingResponse;
 import com.vt.cms.order.application.dto.request.CheckoutPreviewRequest;
 import com.vt.cms.order.application.dto.request.CreateOrderRequest;
 import com.vt.cms.order.application.dto.request.OrderCancelRequest;
+import com.vt.cms.order.application.dto.request.OrderPrepareRequest;
 import com.vt.cms.order.application.dto.response.*;
 import com.vt.cms.order.domain.entity.Order;
 import com.vt.cms.order.domain.enums.CancelSource;
@@ -15,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 
 public interface BuyerOrderService {
+
+  void prepareOrder(OrderPrepareRequest request, Integer userId);
 
   void uploadOrderStatus(
       List<Integer> orderId, OrderStatus orderStatus, OrderSubStatus orderSubStatus);

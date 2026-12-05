@@ -1,13 +1,11 @@
 package com.vt.cms.viettelmock.dto;
 
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
+import java.math.BigDecimal;
 
 public record MockCreateShipmentRequest(
-        @NotBlank String orderReference,
-        @NotBlank String receiverName,
-        @NotBlank String receiverPhone,
-        @NotBlank String receiverAddress,
-        @NotNull Long codAmount,
-        Integer weight
-) {}
+    String orderReference,
+    String receiverName,
+    String receiverPhone,
+    String receiverAddress,
+    BigDecimal codAmount,
+    String weight) {}

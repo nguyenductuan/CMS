@@ -29,6 +29,9 @@ import com.vt.cms.product.domain.entity.Product_Sku;
 import com.vt.cms.product.domain.repository.ProductRepository;
 import com.vt.cms.product.domain.repository.ProductSkuRepository;
 import com.vt.cms.tracking.application.service.TrackingService;
+import com.vt.cms.viettelmock.client.ViettelPostMockClient;
+import com.vt.cms.viettelmock.dto.MockCreateShipmentRequest;
+import com.vt.cms.viettelmock.dto.MockShipmentResponse;
 import jakarta.transaction.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -52,6 +55,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   private final OrderRepository orderRepository;
   private final OrderItemRepository orderItemRepository;
   private final TrackingService trackingService;
+  private final ViettelPostMockClient viettelPostMockClient;
 
   public BuyerOrderServiceImpl(
       OrderTrackingRepository orderTrackingRepository,
@@ -66,7 +70,8 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
       OrderRepository orderRepository,
       OrderItemRepository orderItemRepository,
       TrackingService trackingService,
-      TrackingService trackingService1) {
+      TrackingService trackingService1,
+      ViettelPostMockClient viettelPostMockClient) {
     this.orderTrackingRepository = orderTrackingRepository;
     this.shippingRepository = shippingRepository;
     this.campaignProductPort = campaignProductPort;
@@ -79,6 +84,60 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     this.orderRepository = orderRepository;
     this.orderItemRepository = orderItemRepository;
     this.trackingService = trackingService1;
+    this.viettelPostMockClient = viettelPostMockClient;
+  }
+
+  @Override
+  public void prepareOrder(OrderPrepareRequest request, Integer userId) {
+    if (request == null
+        || request.getOrderIds() == null
+        || request.getOrderIds().isEmpty()
+        || request.getWarehouseCode() == null
+        || request.getWarehouseName() == null) {
+      throw new BusinessException(MessageCode.INVALID_ORDER);
+    }
+
+    List<OrderResponse> orders = orderRepository.getOrderByIds(request.getOrderIds());
+    //    if (orders.isEmpty()) {
+    //      throw new BusinessException(MessageCode.ORDER_NOT_FOUND);
+    //    }
+    //
+    //    for (OrderResponse order : orders) {
+    //      //      if (order.getOrderStatus() != OrderStatus.WAIT_PREPARE) {
+    //      //        throw new BusinessException(MessageCode.ORDER_NOT_IN_WAIT_PREPARE_STATUS);
+    //      //      }
+    //      order.setSubStatus(OrderSubStatus.PREPARING);
+    //      int updated =
+    //              orderRepository.uploadstatus(
+    //                      request.getOrderIds(), OrderStatus.WAIT_SHIPPING,
+    // OrderSubStatus.PREPARING);
+    //    }
+    int updated =
+        orderRepository.uploadstatus(
+            request.getOrderIds(), OrderStatus.WAIT_SHIPPING, OrderSubStatus.PREPARING);
+    //    if (updated != orders.size()) {
+    //      throw new BusinessException(MessageCode.ORDER_UPDATE_FAILED);
+    //    }
+
+    // Gọi API tạo vận đơn Viettel Post Mock
+    for (OrderResponse order : orders) {
+
+      MockCreateShipmentRequest shipmentRequest =
+          new MockCreateShipmentRequest(
+              String.valueOf(order.getId()),
+              order.getReceiverName(),
+              order.getReceiverPhone(),
+              order.getFullAddress(),
+              order.getTotalPayment(),
+              order.getTotalWeight());
+
+      MockShipmentResponse response = viettelPostMockClient.createShipment(shipmentRequest);
+      // Lưu mã vận đơn trả về từ Viettel Post Mock
+      String trackingNumber = response.orderNumber();
+      int shipmentUpdated =
+          orderRepository.updateOrdersTrackingNumber(trackingNumber, order.getId());
+      // order.setShippingProvider("VIETTELPOST");
+    }
   }
 
   @Override

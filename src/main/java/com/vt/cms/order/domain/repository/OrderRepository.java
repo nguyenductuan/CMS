@@ -32,4 +32,7 @@ public interface OrderRepository {
   List<Order> getOrderByIdd(@Param("orderIds") List<Integer> orderIds);
 
   List<OrderStatusCountDto> countOrdersByStatus();
+
+  int updateOrdersTrackingNumber(
+      @Param("trackingNumber") String trackingNumber, @Param("orderId") Integer orderId);
 }

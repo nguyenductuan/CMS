@@ -107,9 +107,14 @@
             resultType="com.vt.cms.order.application.dto.response.OrderResponse">
         SELECT
         o.id AS id,
-        o. total_price AS totalAmount
-        FROM orders o
-        where id IN
+        o. total_price AS totalAmount,
+        os.receiver_name AS receiverName,
+        os.receiver_phone AS receiverPhone,
+        os.full_address AS fullAddress,
+        o.total_payment AS totalPayment,
+        o.total_weight AS totalWeight
+        FROM orders o INNER JOIN order_shipping os ON o.id = os.order_id
+        where o.id IN
         <foreach collection="orderIds" item="item" open="("
                  separator=","
                  close=")">
@@ -167,4 +172,10 @@
         WHERE is_deleted = 'false'
         GROUP BY order_status
     </select>
+
+    <update id="updateOrdersTrackingNumber">
+        UPDATE orders
+        SET tracking_number = #{trackingNumber}
+        WHERE id = #{orderId}
+    </update>
 </mapper>
