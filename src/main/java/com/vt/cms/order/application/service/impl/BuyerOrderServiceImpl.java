@@ -203,27 +203,14 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     return skuResList.stream().collect(Collectors.toMap(SkuResponse::getId, Function.identity()));
   }
 
-  // TODO: Xử lý validate tạo đơn hàng
+  // Xử lý validate tạo đơn hàng
   private void validateCreateOrder(
-      Set<Integer> uniqueCampaignIds,
-      Set<Integer> uniqueSkuIds,
-      List<CampainResponse> campaignInfos,
-      List<CampaignProductResponse> campaignProductInfos,
       List<OrderRequest> orderRequests,
       Map<Integer, CampaignProductResponse> skuCampaignInfoMap,
       Map<Integer, SkuResponse> skuResMap,
       CreateOrderRequest createorderRequest) {
-    // Set<Integer> uniqueProductIds = getUniqueProductIds(request.getOrders());
-
-    // checkExistsCampaign(uniqueCampaignIds, campaignInfos);
-    // checkExistsProduct(uniqueProductIds, campaignProductInfos);
-    // checkExistsSku(uniqueSkuIds, campaignProductInfos);
-    // checkCampaignExpired(campaignInfos, campaignProductInfos, null);
-    //    checkInsufficientStock(request.getOrders(), null, campaignProductInfos);
-
     BigDecimal calculatedTotal =
         calculateTotalOrderAmount(orderRequests, skuCampaignInfoMap, skuResMap);
-
     checkTotalAmount(createorderRequest.getTotalAmount(), calculatedTotal);
   }
 
@@ -324,16 +311,9 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
         campaignPort.findCampaignProductByCampaignIdIn(uniqueCampaignIds);
     // Build map SKU
     Map<Integer, SkuResponse> skuResMap = buildSkuResMap(uniqueSkuIds, uniqueCampaignIds);
-    // TODO  Check validate
+    // Check validate
     validateCreateOrder(
-        uniqueCampaignIds,
-        uniqueSkuIds,
-        campaignInfos,
-        campaignProductInfos,
-        orderRequests,
-        buildSkuInCampaignMap(campaignProductInfos),
-        skuResMap,
-        createorderRequest);
+        orderRequests, buildSkuInCampaignMap(campaignProductInfos), skuResMap, createorderRequest);
 
     // chuyển List thành Map để tra cứu nhanh hơn.
     Map<Integer, CampaignProductResponse> skuCampaignInfoMap =
@@ -351,7 +331,6 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
         userId);
     int savedOrders = orderRepository.saveAll(orders);
     List<Integer> orderIds = orders.stream().map(Order::getOrderId).toList();
-
     List<OrderItem> orderItems = buildOrderItem(orders, orderItemMap);
     // Cập nhật kho campain khi mua sản phẩm
     decreaseStock(orderRequests, orderItems, campaignProductInfos);
@@ -403,11 +382,9 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     if (updated == 0) {
       throw new BusinessException(MessageCode.ORDER_ALREADY_CANCELLED);
     }
-
     // Chỉ hoàn kho sau khi cập nhật trạng thái hủy thành công.
     restoreCampaignProductStock(order);
     restoreCampaignStock(order);
-
     writeCancelHistory(order, cancelSource);
     createOrderTracking(order, cancelSource);
   }
