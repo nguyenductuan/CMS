@@ -21,6 +21,8 @@ public enum MessageCode {
   ENTITY_NOT_FOUND("E15", "Khoong tìm thấy dữ liệu"),
   INVALID_TOTAL_AMOUNT("E16", "Số tiền không hợp lệ"),
   ORDER_ALREADY_CANCELLED("E17", "Đơn hàng đã bị hủy"),
+
+  TOTAL_AMOUNT_MISMATCH("E18", "Tổng tiền không khớp với tổng tiền đơn hàng"),
   SHIPPING_NOT_FOUND("SHIPPING_NOT_FOUND", "Phương thức vận chuyển không tồn tại"),
   INVALID_SHIPPING_FEE("INVALID_SHIPPING_FEE", "Phí vận chuyển không hợp lệ"),
   INVALID_ORDER("INVALID_ORDER", "Thông tin đơn hàng không hợp lệ"),

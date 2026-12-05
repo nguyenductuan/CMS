@@ -11,7 +11,7 @@ public class Campain {
   @Id
   @GeneratedValue(strategy = GenerationType.IDENTITY)
   @Column(name = "id")
-  private Integer campaignId;
+  private Integer Id;
 
   private LocalDateTime createdAt;
   private String createdBy;

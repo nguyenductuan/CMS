@@ -25,5 +25,6 @@ public class Product {
   private String cancelBy;
   private String approveBy;
   private String approveByRole;
+  private String createdByRole;
   private LocalDateTime approvedTime;
 }

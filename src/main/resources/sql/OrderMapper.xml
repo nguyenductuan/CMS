@@ -21,9 +21,10 @@
 
     <insert id="saveAll" parameterType="com.vt.cms.order.domain.entity.Order"
             useGeneratedKeys="true"
-            keyProperty="id">
+            keyProperty="orderId">
         INSERT INTO orders (order_status, product_id, created_by, shipping_fee, shipping_service_name,
-        shipping_service_code, total_payment, total_price, created_at, campaign_id, total_weight,total_quantity)
+        shipping_service_code, total_payment, total_price, created_at, campaign_id,
+        total_weight,total_quantity)
         VALUES
         <foreach collection="orders" item="item" separator=",">
 

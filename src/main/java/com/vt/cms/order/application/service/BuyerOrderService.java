@@ -6,10 +6,7 @@ import com.vt.cms.model.dto.page.PagingResponse;
 import com.vt.cms.order.application.dto.request.CheckoutPreviewRequest;
 import com.vt.cms.order.application.dto.request.CreateOrderRequest;
 import com.vt.cms.order.application.dto.request.OrderCancelRequest;
-import com.vt.cms.order.application.dto.response.CheckoutPreviewResponse;
-import com.vt.cms.order.application.dto.response.OrderCreateResponse;
-import com.vt.cms.order.application.dto.response.OrderDetailResponse;
-import com.vt.cms.order.application.dto.response.OrderResponse;
+import com.vt.cms.order.application.dto.response.*;
 import com.vt.cms.order.domain.entity.Order;
 import com.vt.cms.order.domain.enums.CancelSource;
 import com.vt.cms.order.domain.enums.OrderStatus;
@@ -39,4 +36,6 @@ public interface BuyerOrderService {
   void cancelOrders(List<OrderCancelRequest> items, CancelSource cancelSource, Integer userId);
 
   Map<OrderStatus, Integer> countOrdersByStatus();
+
+  List<ShippingServicesResponse> getAvailableServices();
 }

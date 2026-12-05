@@ -15,7 +15,7 @@ public class CampaignEntityMapper {
     CampainResponse campainResponse = new CampainResponse();
     campainResponse.setStartTime(campain.getStartTime());
     campainResponse.setEndTime(campain.getEndTime());
-    campainResponse.setId(campain.getCampaignId());
+    campainResponse.setId(campain.getId());
     campainResponse.setName(campain.getName());
     campainResponse.setStatus(campain.getStatus());
     campainResponse.setDiscount(campain.getDiscount());

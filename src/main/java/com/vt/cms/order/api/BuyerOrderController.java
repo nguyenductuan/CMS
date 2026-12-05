@@ -7,10 +7,7 @@ import com.vt.cms.model.dto.page.PagingResponse;
 import com.vt.cms.order.application.dto.request.CheckoutPreviewRequest;
 import com.vt.cms.order.application.dto.request.CreateOrderRequest;
 import com.vt.cms.order.application.dto.request.OrderCancelRequest;
-import com.vt.cms.order.application.dto.response.CheckoutPreviewResponse;
-import com.vt.cms.order.application.dto.response.OrderCreateResponse;
-import com.vt.cms.order.application.dto.response.OrderDetailResponse;
-import com.vt.cms.order.application.dto.response.OrderResponse;
+import com.vt.cms.order.application.dto.response.*;
 import com.vt.cms.order.application.service.BuyerOrderService;
 import com.vt.cms.order.domain.enums.CancelSource;
 import com.vt.cms.order.domain.enums.OrderStatus;
@@ -40,6 +37,12 @@ public class BuyerOrderController {
       @RequestBody CheckoutPreviewRequest request) {
     CheckoutPreviewResponse checkoutPreviewResponse = buyerOrderService.checkoutPreview(request);
     return ResponseEntity.ok(new APIRessponse(200, "Thành công", checkoutPreviewResponse));
+  }
+
+  @GetMapping("/get-shipping-available-services")
+  public ResponseEntity<APIRessponse> getShippingAvailableServices() {
+    List<ShippingServicesResponse> availableServices = buyerOrderService.getAvailableServices();
+    return ResponseEntity.ok(new APIRessponse(200, "Thành công", availableServices));
   }
 
   // Ham tao order

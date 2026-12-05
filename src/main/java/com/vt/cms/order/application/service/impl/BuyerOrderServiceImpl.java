@@ -22,10 +22,7 @@ import com.vt.cms.order.domain.entity.OrderActionLog;
 import com.vt.cms.order.domain.entity.OrderItem;
 import com.vt.cms.order.domain.entity.OrderTracking;
 import com.vt.cms.order.domain.enums.*;
-import com.vt.cms.order.domain.repository.OrderActionLogRepository;
-import com.vt.cms.order.domain.repository.OrderItemRepository;
-import com.vt.cms.order.domain.repository.OrderRepository;
-import com.vt.cms.order.domain.repository.OrderTrackingRepository;
+import com.vt.cms.order.domain.repository.*;
 import com.vt.cms.payment.domain.enums.PaymentMethod;
 import com.vt.cms.product.application.dto.response.SkuResponse;
 import com.vt.cms.product.domain.entity.Product_Sku;
@@ -44,6 +41,7 @@ import org.springframework.stereotype.Service;
 public class BuyerOrderServiceImpl implements BuyerOrderService {
 
   final OrderTrackingRepository orderTrackingRepository;
+  final ShippingRepository shippingRepository;
   private final CampaignProductPort campaignProductPort;
   private final CampaignPort campaignPort;
   private final ProductSkuRepository productSkuRepository;
@@ -57,6 +55,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
 
   public BuyerOrderServiceImpl(
       OrderTrackingRepository orderTrackingRepository,
+      ShippingRepository shippingRepository,
       CampaignProductPort campaignProductPort,
       CampaignPort campaignPort,
       ProductSkuRepository productSkuRepository,
@@ -69,6 +68,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
       TrackingService trackingService,
       TrackingService trackingService1) {
     this.orderTrackingRepository = orderTrackingRepository;
+    this.shippingRepository = shippingRepository;
     this.campaignProductPort = campaignProductPort;
     this.campaignPort = campaignPort;
     this.productSkuRepository = productSkuRepository;
@@ -204,22 +204,28 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   }
 
   // TODO: Xử lý validate tạo đơn hàng
-  //
-  //  private void validateCreateOrder(
-  //          Set<Integer> uniqueCampaignIds,
-  //          Set<Integer> uniqueSkuIds,
-  //          List<CampainResponse> campaignInfos,
-  //          List<CampaignProductResponse> campaignProductInfos,
-  //          CreateOrderRequest request) {
-  //    Set<Integer> uniqueProductIds = getUniqueProductIds(request.getOrders());
-  //
-  //    checkExistsCampaign(uniqueCampaignIds, campaignInfos);
-  //    checkExistsProduct(uniqueProductIds, campaignProductInfos);
-  //    checkExistsSku(uniqueSkuIds, campaignProductInfos);
-  //    checkCampaignExpired(campaignInfos, campaignProductInfos, null);
-  //    checkInsufficientStock(request.getOrders(), null, campaignProductInfos);
-  //    checkTotalAmount(request, campaignProductInfos);
-  //  }
+  private void validateCreateOrder(
+      Set<Integer> uniqueCampaignIds,
+      Set<Integer> uniqueSkuIds,
+      List<CampainResponse> campaignInfos,
+      List<CampaignProductResponse> campaignProductInfos,
+      List<OrderRequest> orderRequests,
+      Map<Integer, CampaignProductResponse> skuCampaignInfoMap,
+      Map<Integer, SkuResponse> skuResMap,
+      CreateOrderRequest createorderRequest) {
+    // Set<Integer> uniqueProductIds = getUniqueProductIds(request.getOrders());
+
+    // checkExistsCampaign(uniqueCampaignIds, campaignInfos);
+    // checkExistsProduct(uniqueProductIds, campaignProductInfos);
+    // checkExistsSku(uniqueSkuIds, campaignProductInfos);
+    // checkCampaignExpired(campaignInfos, campaignProductInfos, null);
+    //    checkInsufficientStock(request.getOrders(), null, campaignProductInfos);
+
+    BigDecimal calculatedTotal =
+        calculateTotalOrderAmount(orderRequests, skuCampaignInfoMap, skuResMap);
+
+    checkTotalAmount(createorderRequest.getTotalAmount(), calculatedTotal);
+  }
 
   private Map<Integer, CampaignProductResponse> buildSkuInCampaignMap(
       List<CampaignProductResponse> campaignProductInfos) {
@@ -265,11 +271,9 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
       List<Order> orders,
       Map<Integer, List<OrderItem>> orderItemMap,
       Map<Integer, CampainResponse> campaignInfoMap,
-      BigDecimal shippingFeeMap,
       Map<Integer, SkuResponse> skuResMap,
       Integer userId) {
     for (int i = 0; i < orderRequests.size(); i++) {
-      // ToDO  BigDecimal shippingFee = shippingFeeMap.getOrDefault(i, BigDecimal.ZERO);
       OrderRequest orderReq = orderRequests.get(i);
       Order order = new Order();
       order.setOrderStatus(OrderStatus.WAIT_PAYMENT);
@@ -285,50 +289,20 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
       BigDecimal itemTotal =
           items.stream().map(OrderItem::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
       Integer totalWeight = items.stream().map(OrderItem::getTotalWeight).reduce(0, Integer::sum);
-      order.setTotalPrice(itemTotal);
+      String shippingServiceCode = orderReq.getShipping_service_code();
+      BigDecimal shippingFee = shippingRepository.getShippingFeeByServiceCode(shippingServiceCode);
+      order.setTotalPrice(
+          itemTotal.add(shippingFee)); // tong tien don hang = tong tien san pham + phi van chuyen
       order.setTotalWeight(totalWeight);
       order.setTotalQuantity(itemQuantity);
-      order.setTotalPayment(itemTotal);
-      order.setShippingFee(BigDecimal.valueOf(0)); // phi van chuyen: shippingFee
+      order.setTotalPayment(
+          itemTotal.add(shippingFee)); // tong tien thanh toan = tong tien san pham + phi van chuyen
+      order.setShippingFee(shippingFee); // phi van chuyen: shippingFee
       orders.add(order);
       orderItemMap.put(i, items);
     }
   }
 
-  // TODO  Tính phí vân chuyển đơn hàng
-
-  //  private Map<Integer, BigDecimal> calculateShippingFees(
-  //          Map<Integer, SkuResponse> skuResMap, CreateOrderRequest request) {
-  //    Map<Integer, BigDecimal> shippingFeeMap = new HashMap<>();
-  //    String requestId = RequestUtils.extractRequestId();
-  //
-  //    for (int i = 0; i < request.getOrders().size(); i++) {
-  //      CreateOrderRequest.OrderRequest orderReq = request.getOrders().get(i);
-  //
-  //      BigDecimal totalItemPrice = BigDecimal.ZERO;
-  //      int totalWeight = 0;
-  //
-  //      for (CreateOrderRequest.OrderItemRequest item : orderReq.getItems()) {
-  //        BigDecimal price = skuResMap.get(item.getSkuId()).getPriceDiscount();
-  //        totalItemPrice =
-  // totalItemPrice.add(price.multiply(BigDecimal.valueOf(item.getQuantity())));
-  //
-  //        ProductSkuRes skuRes = skuResMap.get(item.getSkuId());
-  //        if (skuRes != null) {
-  //          totalWeight += (skuRes.getWeightGram() * item.getQuantity());
-  //        }
-  //      }
-  //
-  //      ShippingPerServiceRequest vtpReq =
-  //              buildVtpRequest(orderReq, request.getShipping(), totalWeight, totalItemPrice);
-  //      log.info("ShppingPersServiceRequest: {}", JsonUtils.toJson(vtpReq));
-  //
-  //      BigDecimal fee =
-  //              shippingPartnerGateway.getShippingPerService(requestId, vtpReq).getMoneyTotal();
-  //      shippingFeeMap.put(i, fee != null ? fee : BigDecimal.ZERO);
-  //    }
-  //    return shippingFeeMap;
-  //  }
   @Override
   public OrderCreateResponse createOrder(CreateOrderRequest createorderRequest, Integer userId) {
     // Check valadate request
@@ -348,21 +322,23 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     // Lấy sản phẩm thuộc Campaign
     List<CampaignProductResponse> campaignProductInfos =
         campaignPort.findCampaignProductByCampaignIdIn(uniqueCampaignIds);
-    System.out.println("Check 123" + campaignProductInfos);
     // Build map SKU
     Map<Integer, SkuResponse> skuResMap = buildSkuResMap(uniqueSkuIds, uniqueCampaignIds);
-    // TODO Tính phí vận chuyển
-    // Map<Integer, BigDecimal> shippingFeeMap = calculateShippingFees(skuResMap, orderRequests);
-
     // TODO  Check validate
-    // validateCreateOrder(uniqueCampaignIds, uniqueSkuIds, campaignInfos, campaignProductInfos,
-    // orderRequests);
+    validateCreateOrder(
+        uniqueCampaignIds,
+        uniqueSkuIds,
+        campaignInfos,
+        campaignProductInfos,
+        orderRequests,
+        buildSkuInCampaignMap(campaignProductInfos),
+        skuResMap,
+        createorderRequest);
 
     // chuyển List thành Map để tra cứu nhanh hơn.
     Map<Integer, CampaignProductResponse> skuCampaignInfoMap =
         buildSkuInCampaignMap(campaignProductInfos);
     Map<Integer, CampainResponse> campaignInfoMap = buildCampaignMap(campaignInfos);
-    BigDecimal shippingFeeMap = BigDecimal.valueOf(0); // TODO: Giả lập phí =0
     List<Order> orders = new ArrayList<>();
     Map<Integer, List<OrderItem>> orderItemMap = new HashMap<>();
     buildOrders(
@@ -371,7 +347,6 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
         orders,
         orderItemMap,
         campaignInfoMap,
-        shippingFeeMap,
         skuResMap,
         userId);
     int savedOrders = orderRepository.saveAll(orders);
@@ -385,9 +360,15 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     writeLogOrder(orders);
     // Ghi vào hành trình đơn hàng với đơn chờ thanh toán
     trackingService.createtracking(orderIds, OrderTrackingStatus.S001);
+    // Tính tổng tiền đơn hàng
+    BigDecimal totalPayment =
+        orders.stream()
+            .map(Order::getTotalPrice)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
     OrderCreateResponse response = new OrderCreateResponse();
     response.setOrderId(orderIds);
-    response.setTotal_payment(createorderRequest.getTotalAmount());
+    response.setTotal_payment(totalPayment);
     response.setPayment_method(PaymentMethod.QR);
     return response;
   }
@@ -692,8 +673,40 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     return orderItems;
   }
 
+  private BigDecimal calculateTotalOrderAmount(
+      List<OrderRequest> requests,
+      Map<Integer, CampaignProductResponse> skuCampaignInfoMap,
+      Map<Integer, SkuResponse> skuResMap) {
+
+    BigDecimal total = BigDecimal.ZERO;
+
+    for (OrderRequest request : requests) {
+
+      List<OrderItem> items = buildOrderItems(request, skuCampaignInfoMap, skuResMap);
+
+      BigDecimal itemTotal =
+          items.stream().map(OrderItem::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
+
+      BigDecimal shippingFee =
+          shippingRepository.getShippingFeeByServiceCode(request.getShipping_service_code());
+
+      total = total.add(itemTotal.add(shippingFee));
+    }
+
+    return total;
+  }
+
+  private void checkTotalAmount(BigDecimal requestTotalAmount, BigDecimal calculatedTotal) {
+
+    if (requestTotalAmount == null || requestTotalAmount.compareTo(calculatedTotal) != 0) {
+
+      throw new BusinessException(MessageCode.TOTAL_AMOUNT_MISMATCH);
+    }
+  }
+
   // Tính tiền tổng đơn hàng
   private BigDecimal calculateTotalPrice(List<SkuPreviewDto> skus) {
+
     return skus.stream()
         .map(item ->
             item.getPrice() != null
@@ -913,6 +926,10 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
 
   public void validateRequest(CheckoutPreviewRequest request) {
     // 1. request null hoặc rỗng -> tạo 1 hàm trả về gi trị rỗng
+  }
+
+  public List<ShippingServicesResponse> getAvailableServices() {
+    return shippingRepository.getAvailableServices();
   }
 
   public record CancelHistoryConfig(

@@ -49,7 +49,6 @@ public class ProductController {
   public ResponseEntity<APIRessponse> rejectProduct(
       @PathVariable Integer product_id, HttpServletRequest request, String reason) {
     Integer userId = (Integer) request.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
-
     productService.rejectProduct(product_id, userId, reason);
     return ResponseEntity.ok(new APIRessponse(200, "Từ chối sản phẩm thành công"));
   }
@@ -66,9 +65,9 @@ public class ProductController {
   public ResponseEntity<APIRessponse> addProduct(
       @Valid @RequestBody CreateProductRequest createProductRequest,
       HttpServletRequest httpRequest) {
-    // Lấy thông tin người đăng nhập từ JWT Filter
     Integer userId = (Integer) httpRequest.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
-    productService.addProduct(createProductRequest, userId);
+    String role = (String) httpRequest.getAttribute(JwtAuthenticationFilter.ROLE_ATTRIBUTE);
+    productService.addProduct(createProductRequest, userId, role);
     return ResponseEntity.ok(new APIRessponse(200, "Thêm mới thành công"));
   }
 
@@ -89,7 +88,8 @@ public class ProductController {
     log.info("Request update product. productId={}", id);
     Integer userId =
         (Integer) httpServletRequest.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
-    productService.editproduct(id, createProductRequest, userId);
+    String role = (String) httpServletRequest.getAttribute(JwtAuthenticationFilter.ROLE_ATTRIBUTE);
+    productService.editproduct(id, createProductRequest, userId, role);
     return ResponseEntity.ok(new APIRessponse(200, "Cập nhật sản phẩm thành công"));
   }
 }

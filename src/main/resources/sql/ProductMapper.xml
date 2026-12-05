@@ -330,7 +330,7 @@
                               json_attributes_name,
                               type_products,
                               type_products_name,
-                              is_deleted)
+                              is_deleted, create_by_role)
         VALUES (#{name},
                 #{stock},
                 #{description},
@@ -343,7 +343,7 @@
                 #{jsonAttributesName},
                 #{typeProducts},
                 #{typeProductsName},
-                #{isDeleted})
+                #{isDeleted}, #{createdByRole})
     </insert>
 
     <update id="approveProduct">

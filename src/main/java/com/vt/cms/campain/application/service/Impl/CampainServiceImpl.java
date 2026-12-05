@@ -83,7 +83,7 @@ public class CampainServiceImpl implements CampainService {
     Campain campaign = campaignEntityMapper.toNewCampaign(request, userId);
     // 3. Lưu campaign trước để lấy ID cho bảng chi tiết.
     campainRepository.savecampain(campaign);
-    Integer campaignId = campaign.getCampaignId();
+    Integer campaignId = campaign.getId();
     if (campaignId == null) {
       log.error("Failed to create campaign: generated campaign ID is null");
       throw new IllegalStateException("Campaign ID was not generated after saving");
@@ -396,7 +396,7 @@ public class CampainServiceImpl implements CampainService {
     if (currentStatus != CampainStatus.ACTIVE) {
       throw new BusinessException(MessageCode.CAMPAIN_STATUS_INVALID);
     }
-    campaign.setCampaignId(campaignId);
+    campaign.setId(campaignId);
     campaign.setStatus(CampainStatus.FINISHED);
     campaign.setUpdatedBy(userId.toString());
     int finished = campainRepository.finishCampain(campaign);

@@ -23,7 +23,7 @@ public class ProductEntityMapper {
   }
 
   /** Thực hiện thêm dữ liệu mới product */
-  public Product toNewProduct(CreateProductRequest request, Integer userId) {
+  public Product toNewProduct(CreateProductRequest request, Integer userId, String role) {
     LocalDateTime approvedTime =
         ProductStatus.PENDING_APPROVAL.equals(request.getStatus()) ? LocalDateTime.now() : null;
 
@@ -32,6 +32,7 @@ public class ProductEntityMapper {
     product.setDescription(request.getDescription());
     product.setStatus(request.getStatus());
     product.setIsDeleted("false");
+    product.setCreatedByRole(role);
     product.setCreatedAt(LocalDateTime.now());
     product.setCreatedBy(userId.toString());
     product.setTypeProducts(toJson(request.getType_products()));

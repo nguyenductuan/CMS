@@ -28,12 +28,12 @@
         VALUES
         <foreach collection="orderItems" item="item" separator=",">
             (
-            #{item.order_id},
+            #{item.orderId},
             #{item.quantity},
             #{item.unitPrice},
             #{item.originalPrice},
-            #{item.total_price},
-            #{item.sku_id},
+            #{item.totalPrice},
+            #{item.skuId},
             #{item.totalWeight}
             )
         </foreach>
@@ -98,7 +98,7 @@
                             ON ot.sku_id = ps.id
                  INNER JOIN campain_product cp
                             ON ps.id = cp.sku_id
-                           AND cp.campaign_id = o.campaign_id
+                                AND cp.campaign_id = o.campaign_id
         WHERE o.is_deleted = 'false'
           AND EXISTS (SELECT 1
                       FROM campain_product cp

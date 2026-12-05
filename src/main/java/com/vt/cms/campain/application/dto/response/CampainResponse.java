@@ -14,7 +14,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class CampainResponse {
   private Integer id;
-  //  private String code;
   private String name;
   private String description;
   private List<CampaignProductGroupResponse> product;

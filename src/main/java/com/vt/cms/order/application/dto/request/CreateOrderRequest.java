@@ -7,6 +7,6 @@ import lombok.Data;
 @Data
 public class CreateOrderRequest {
   private List<OrderRequest> orders;
-  private String Shipping;
+  private OrderShippingRequest Shipping;
   private BigDecimal totalAmount;
 }

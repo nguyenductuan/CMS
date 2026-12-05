@@ -37,8 +37,6 @@ public class CampaignRequestValidator {
           throw new BusinessException(MessageCode.DUPLICATE_SKU_ID);
       }
     }
-    // TODO:Check thời gian
-
     //    if (!request.getStartTime().isBefore(request.getEndTime())
     //        || request.getStartTime() == null
     //        || request.getEndTime() == null

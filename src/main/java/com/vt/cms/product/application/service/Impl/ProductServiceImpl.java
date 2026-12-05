@@ -38,24 +38,21 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProductServiceImpl implements ProductService {
 
   private final ProductRepository productRepository;
-  //    private final CampainProductRepository campainProductRepository;
   private final ObjectMapper objectMapper;
   private final ProductSkuRepository productSkuRepository;
   private final ProductRequestValidator productRequestValidator;
   private final ProductEntityMapper productEntityMapper;
 
-  //    private final ProductReviewService productReviewService;
-
   @Override
   @Transactional(rollbackFor = Exception.class)
   /** Thêm mới sản phẩm */
-  public void addProduct(CreateProductRequest request, Integer userId) {
+  public void addProduct(CreateProductRequest request, Integer userId, String role) {
     productRequestValidator.validate(request);
     log.info(
         "Create product started. name={}, skuCount={}",
         request.getName(),
         request.getSkus().size());
-    Product product = productEntityMapper.toNewProduct(request, userId);
+    Product product = productEntityMapper.toNewProduct(request, userId, role);
     int rows = productRepository.insertproduct(product);
     if (rows != 1 || product.getId() == null) {
       log.error(
@@ -218,7 +215,7 @@ public class ProductServiceImpl implements ProductService {
   @Override
   @Transactional(rollbackFor = Exception.class)
   /* Chỉnh sửa sản phẩm */
-  public void editproduct(Integer id, CreateProductRequest request, Integer userId) {
+  public void editproduct(Integer id, CreateProductRequest request, Integer userId, String role) {
     if (id == null || id <= 0) throw new BusinessException(MessageCode.ID_SAN_PHAM_KHONG_HOP_LE);
     productRequestValidator.validate(request);
     if (ischeckProduct(id)) {
@@ -230,7 +227,7 @@ public class ProductServiceImpl implements ProductService {
     if (ischeckProductStatus(id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_UPDATE_STATUS);
     }
-    Product update = productEntityMapper.toNewProduct(request, userId);
+    Product update = productEntityMapper.toNewProduct(request, userId, role);
     update.setUpdatedAt(LocalDateTime.now());
     update.setUpdatedBy(userId.toString());
     int rows = productRepository.updateProduct(update, id);
@@ -404,9 +401,9 @@ public class ProductServiceImpl implements ProductService {
   }
 
   public boolean ischeckProductInCampain(Integer productId) {
-    //    if (campainProductRepository.existsAssociationByProductId(product_id)) {
-    //      return true;
-    //    }
+    //        if (campainProductRepository.existsAssociationByProductId(product_id)) {
+    //          return true;
+    //        }
     return false;
   }
 
