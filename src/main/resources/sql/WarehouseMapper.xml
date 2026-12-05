@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.vt.cms.warehouse.domain.repository.WarehouseRepository">
+
+
+    <resultMap id="WarehouseResultMap"
+               type="com.vt.cms.warehouse.domain.entity.Warehouse">
+
+        <id column="id" property="id"/>
+        <result column="warehouse_code" property="warehouse_code"/>
+        <result column="warehouse_name" property="warehouse_name"/>
+
+        <result column="created_at" property="created_at"/>
+        <result column="updated_at" property="updated_at"/>
+        <result column="created_by" property="created_by"/>
+        <result column="updated_by" property="updated_by"/>
+
+        <result column="phone_number" property="phone_number"/>
+
+        <result column="province_code" property="province_code"/>
+        <result column="province_name" property="province_name"/>
+        <result column="province_id" property="province_id"/>
+
+        <result column="street" property="street"/>
+        <result column="address_detail" property="address_detail"/>
+
+        <result column="ward_code" property="ward_code"/>
+        <result column="ward_name" property="ward_name"/>
+        <result column="ward_id" property="ward_id"/>
+
+        <result column="is_deleted" property="is_deleted"/>
+        <result column="address_is_default" property="address_is_default"/>
+
+    </resultMap>
+
+    <!-- Danh sách kho chưa bị xóa -->
+    <select id="getlistwahouse" resultMap="WarehouseResultMap">
+        SELECT *
+        FROM warehouse
+        WHERE is_deleted = 0
+        ORDER BY address_is_default DESC, id DESC
+    </select>
+
+    <!-- Chi tiết kho -->
+    <select id="getdetail" resultMap="WarehouseResultMap">
+        SELECT *
+        FROM warehouse
+        WHERE id = #{id}
+          AND is_deleted = 0
+        LIMIT 1
+    </select>
+
+    <!-- Đếm số kho đang hoạt động -->
+    <select id="countActiveWarehouse" resultType="int">
+        SELECT COUNT(*)
+        FROM warehouse
+        WHERE is_deleted = 0
+    </select>
+
+    <!-- Đếm số kho mặc định đang hoạt động -->
+    <select id="countDefaultWarehouse" resultType="int">
+        SELECT COUNT(*)
+        FROM warehouse
+        WHERE is_deleted = 0
+          AND address_is_default = 1
+    </select>
+
+    <!-- Bỏ trạng thái mặc định của tất cả kho đang hoạt động -->
+    <update id="resetDefaultWarehouse">
+        UPDATE warehouse
+        SET address_is_default = 0,
+            updated_at         = NOW()
+        WHERE is_deleted = 0
+          AND address_is_default = 1
+    </update>
+
+    <!-- Tạo kho -->
+    <insert id="add">
+        INSERT INTO warehouse (warehouse_code,
+                               warehouse_name,
+                               created_at,
+                               updated_at,
+                               phone_number,
+                               province_code,
+                               province_name,
+                               province_id,
+                               street,
+                               address_detail,
+                               ward_code,
+                               ward_name,
+                               ward_id,
+                               is_deleted,
+                               address_is_default)
+        VALUES (#{warehouse.warehouse_code},
+                #{warehouse.warehouse_name},
+                #{createdAt},
+                #{createdAt},
+                #{warehouse.phone_number},
+                #{warehouse.province_code},
+                #{warehouse.province_name},
+                #{warehouse.province_id},
+                #{warehouse.street},
+                #{warehouse.address_detail},
+                #{warehouse.ward_code},
+                #{warehouse.ward_name},
+                #{warehouse.ward_id},
+                0,
+                #{warehouse.address_is_default})
+    </insert>
+</mapper>

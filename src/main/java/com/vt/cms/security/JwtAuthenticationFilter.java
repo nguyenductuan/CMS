@@ -28,7 +28,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
           "v1/b/payment/",
           "/internal/webhooks/",
           "/b/v1/order/",
-          "/s/v1/order/");
+          "/s/v1/order/",
+          "/warehouses/");
 
   private final JwtService jwtService;
 
