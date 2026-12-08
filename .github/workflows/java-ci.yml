@@ -4,13 +4,13 @@ on:
   push:
     branches:
       - main
-      - develop
+      - DEV
 
   pull_request:
     branches:
       - main
-      - develop
-
+      - DEV
+workflow_dispatch:
 permissions:
   contents: read
 
