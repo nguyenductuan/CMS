@@ -22,6 +22,7 @@ public class AdminOrderController {
   @PostMapping("order_cancel")
   public void cancelOrder(@RequestBody OrderCancelRequest request, HttpServletRequest httpRequest) {
     log.info("API cancel order");
+    // Lấy thông tin token
     Integer userID = (Integer) httpRequest.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
     String role = (String) httpRequest.getAttribute(JwtAuthenticationFilter.ROLE_ATTRIBUTE);
     buyerOrderService.cancelorder(request, userID, CancelSource.valueOf(role));
