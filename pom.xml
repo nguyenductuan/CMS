@@ -32,7 +32,10 @@
         <protobuf.version>3.25.3</protobuf.version>
         <grpc.version>1.61.0</grpc.version>
         <org.mapstruct.version>1.5.5.Final</org.mapstruct.version>
+        <sonar.projectKey>nguyenductuan_CMS</sonar.projectKey>
+        <sonar.organization>nguyenductuan</sonar.organization>
     </properties>
+
     <dependencyManagement>
         <dependencies>
             <dependency>
@@ -131,11 +134,11 @@
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
         </dependency>
-<!--        <dependency>-->
-<!--            <groupId>org.postgresql</groupId>-->
-<!--            <artifactId>postgresql</artifactId>-->
-<!--            <version>42.7.4</version>-->
-<!--        </dependency>-->
+        <!--        <dependency>-->
+        <!--            <groupId>org.postgresql</groupId>-->
+        <!--            <artifactId>postgresql</artifactId>-->
+        <!--            <version>42.7.4</version>-->
+        <!--        </dependency>-->
         <dependency>
             <groupId>jakarta.persistence</groupId>
             <artifactId>jakarta.persistence-api</artifactId>
@@ -302,6 +305,12 @@
                         </goals>
                     </execution>
                 </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>org.sonarsource.scanner.maven</groupId>
+                <artifactId>sonar-maven-plugin</artifactId>
+                <version>5.9.0.7382</version>
             </plugin>
             <plugin>
                 <groupId>org.xolstice.maven.plugins</groupId>
