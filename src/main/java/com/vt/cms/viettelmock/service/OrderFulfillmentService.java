@@ -90,24 +90,24 @@ public class OrderFulfillmentService {
       mockViettelPostService.insertStatus(orderNumber, 200);
       // 2. UPDATE orders: chỉ thay đổi order_status
       // Các thông tin khác giữ nguyên
-      int changed =
-          jdbcTemplate.update(
-              """
-              UPDATE orders
-              SET order_status = 'PREPARING'
-              WHERE id = ?
-                AND tracking_number = ?
-              """,
-              orderId,
-              orderNumber);
-
-      if (changed == 0) {
-        throw new ResponseStatusException(
-            HttpStatus.CONFLICT, "Không tìm thấy đơn hàng hoặc mã vận đơn không khớp");
-      }
+      //      int changed =
+      //          jdbcTemplate.update(
+      //              """
+      //              UPDATE orders
+      //              SET order_status = 'PREPARING'
+      //              WHERE id = ?
+      //                AND tracking_number = ?
+      //              """,
+      //              orderId,
+      //              orderNumber);
+      //
+      //      if (changed == 0) {
+      //        throw new ResponseStatusException(
+      //            HttpStatus.CONFLICT, "Không tìm thấy đơn hàng hoặc mã vận đơn không khớp");
+      //      }
 
       // 3. Ghi lịch sử order_tracking
-      trackingService.createtracking(List.of(orderId), OrderTrackingStatus.S200);
+      //      trackingService.createtracking(List.of(orderId), OrderTrackingStatus.S200);
 
       // 4. Ghi lịch sử action_log
 

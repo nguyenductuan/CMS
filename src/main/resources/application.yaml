@@ -37,3 +37,4 @@ viettel:
   mock:
     enabled: ${VIETTEL_MOCK_ENABLED:true}
     base-url: ${VIETTEL_MOCK_BASE_URL:http://localhost:8080}
+    webhook-url: http://localhost:8080/internal/webhooks/viettelpost/status
