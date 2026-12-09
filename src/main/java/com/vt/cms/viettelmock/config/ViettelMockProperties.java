@@ -8,7 +8,7 @@ import org.springframework.context.annotation.Configuration;
 public class ViettelMockProperties {
   private boolean enabled = false;
   private String baseUrl = "http://localhost:8080";
-  private String webhookUrl = "http://localhost:8080/internal/webhooks/viettelpost/status";
+  private String webhookUrl = "http://localhost:8080/internal/webhooks/viettelpost";
   private String webhookToken = "";
 
   public boolean isEnabled() {

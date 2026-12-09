@@ -29,7 +29,8 @@ public class WebhookController {
 
   @PostMapping("/status")
   public void receiveStatus(@Valid @RequestBody ViettelPostWebhookRequest request) {
-    System.out.println("request" + request);
+    log.info("========== RECEIVED VIETTEL WEBHOOK ==========");
+    log.info("Webhook request: {}", request);
     webhookService.handel(request);
   }
 }

@@ -1,5 +1,6 @@
 package com.vt.cms.viettelmock.service;
 
+import com.vt.cms.viettelmock.client.ViettelPostMockClient;
 import com.vt.cms.viettelmock.dto.MockCreateShipmentRequest;
 import com.vt.cms.viettelmock.dto.MockShipmentResponse;
 import java.sql.Timestamp;
@@ -18,6 +19,7 @@ import org.springframework.web.server.ResponseStatusException;
 @RequiredArgsConstructor
 public class MockViettelPostService {
   private final JdbcTemplate jdbcTemplate;
+  private final ViettelPostMockClient viettelPostMockClient;
 
   @Transactional
   public MockShipmentResponse create(MockCreateShipmentRequest request) {
@@ -91,6 +93,8 @@ public class MockViettelPostService {
       throw new ResponseStatusException(
           HttpStatus.CONFLICT, "Vận đơn đã được cập nhật bởi một yêu cầu khác");
     }
+
+    viettelPostMockClient.sendStatus(get(orderNumber));
     return get(orderNumber);
   }
 
@@ -137,7 +141,5 @@ public class MockViettelPostService {
         updated == null ? LocalDateTime.now() : updated.toLocalDateTime());
   }
 
-  public void insertStatus(String orderNumber, int i) {
-
-  }
+  public void insertStatus(String orderNumber, int i) {}
 }
