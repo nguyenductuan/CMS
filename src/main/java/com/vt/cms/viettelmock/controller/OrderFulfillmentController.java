@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
+@RequestMapping("/mock/viettelpost")
 @ConditionalOnProperty(prefix = "viettel.mock", name = "enabled", havingValue = "true")
 public class OrderFulfillmentController {
   private final OrderFulfillmentService fulfillmentService;
