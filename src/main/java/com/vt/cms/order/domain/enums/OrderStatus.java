@@ -3,7 +3,7 @@ package com.vt.cms.order.domain.enums;
 public enum OrderStatus {
   WAIT_PAYMENT("WAIT_PAYMENT", "Chờ thanh toán"),
   PAID("CONFIRMED", "Đã thanh toán"),
-  WAIT_SHIPPING("WAIT_SHIPPING", "Chờ chuẩn bị lấy hàng"),
+  WAIT_SHIPPING("WAIT_SHIPPING", "Chuẩn bị hàng"),
   SHIPPING("SHIPPING", "Đang giao hàng"),
   DELIVERED("DELIVERED", "Shipper giao thành công"),
   RECEIVED("RECEIVED", "Khách hàng đã nhận hàng"),

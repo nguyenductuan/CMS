@@ -1,6 +1,7 @@
 package com.vt.cms.tracking.application.service.Impl;
 
 import com.vt.cms.order.domain.entity.OrderTracking;
+import com.vt.cms.order.domain.enums.EvtpOrderStatus;
 import com.vt.cms.order.domain.enums.OrderTrackingStatus;
 import com.vt.cms.order.domain.repository.OrderTrackingRepository;
 import com.vt.cms.tracking.application.service.TrackingService;
@@ -20,6 +21,18 @@ public class TrackngServiceImpl implements TrackingService {
     List<OrderTracking> ordertracking =
         orderIds.stream().map(id -> buildtrackingstatus(id, orderTrackingStatus)).toList();
     orderTrackingRepository.createtracking(ordertracking);
+  }
+
+  public void createtracking(
+      Integer orderIds, EvtpOrderStatus evtpOrderStatus, Integer status, String OrderNumber) {
+    String buyer_msg = buyermessageTracking(evtpOrderStatus);
+    orderTrackingRepository.createtracking1(
+        orderIds, evtpOrderStatus, status, OrderNumber, buyer_msg);
+  }
+
+  public String buyermessageTracking(EvtpOrderStatus evtpstatus) {
+    String buyer_msg = evtpstatus.getDescription();
+    return buyer_msg;
   }
 
   public OrderTracking buildtrackingstatus(Integer id, OrderTrackingStatus orderTrackingStatus) {

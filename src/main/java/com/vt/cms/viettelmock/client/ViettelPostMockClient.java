@@ -19,7 +19,7 @@ public class ViettelPostMockClient {
   private String webhookUrl;
 
   private String token =
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidXNlcklkIjoyLCJ1c2VybmFtZSI6ImFiYzEyMzQ1NiIsInJvbGUiOiJCVVlFUiIsImlhdCI6MTc5NjgzMzI3MywiZXhwIjoxNzk2ODM2ODczfQ.O6-PMpZSP_wBJvB0xg_vSa6NzxNGnWG5Jz0yUsH8rOs";
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidXNlcklkIjoyLCJ1c2VybmFtZSI6ImFiYzEyMzQ1NiIsInJvbGUiOiJCVVlFUiIsImlhdCI6MTc5NjkyMDAyNiwiZXhwIjoxNzk2OTIzNjI2fQ.z7p1Xci9qFSslRcgz0lETGVb0wbMleytiAvxlf5yXFA";
 
   public MockShipmentResponse createShipment(MockCreateShipmentRequest request) {
     return RestClient.create(properties.getBaseUrl())
@@ -31,15 +31,6 @@ public class ViettelPostMockClient {
   }
 
   public void sendStatus(MockShipmentResponse shipment) {
-    //    RestClient client = restClientBuilder.build();
-    //
-    //    client
-    //        .post()
-    //        .uri(webhookUrl)
-    //        .contentType(MediaType.APPLICATION_JSON)
-    //        .body(shipment)
-    //        .retrieve()
-    //        .toBodilessEntity();
     System.out.println("========== SEND STATUS START ==========");
     System.out.println("Webhook URL: " + webhookUrl);
     System.out.println("Shipment: " + shipment);

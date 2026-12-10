@@ -1,7 +1,8 @@
 package com.vt.cms.order.domain.enums;
 
+import com.vt.cms.Exception.BusinessException;
+import com.vt.cms.base.enums.MessageCode;
 import java.util.Arrays;
-import java.util.Optional;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -36,9 +37,10 @@ public enum EvtpOrderStatus {
   private final String description;
   private final boolean isFinalStatus;
 
-  public static Optional<EvtpOrderStatus> fromCode(String code) {
+  public static EvtpOrderStatus fromCode(String code) {
     return Arrays.stream(EvtpOrderStatus.values())
         .filter(status -> status.getCode().equals(code))
-        .findFirst();
+        .findFirst()
+        .orElseThrow(() -> new BusinessException(MessageCode.STATUS_PARTNER_INVALID));
   }
 }

@@ -73,7 +73,7 @@ public class MockViettelPostService {
     }
     String statusName =
         switch (status) {
-          case 200 -> "ViettelPost đã tiếp nhận vận đơn";
+          case 200 -> "ViettelPost đã quét nhập doanh thu";
           case 500 -> "Đang giao hàng - Đơn hàng đang trên đường giao tới bạn";
           case 501 -> "Giao hàng thành công";
           default ->

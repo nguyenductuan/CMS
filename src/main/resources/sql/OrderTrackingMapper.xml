@@ -31,6 +31,20 @@
         </foreach>
     </insert>
 
+    <insert id="createtracking1">
+        INSERT INTO order_tracking (order_id,
+                                    order_tracking_status,
+                                    buyer_msg,
+                                    created_at,
+                                    evtp_order_status,
+                                    order_evtp_id)
+        VALUES (#{orderId},
+                #{evtpstatus},
+                #{buyer_msg},
+                NOW(),
+                #{status},
+                #{orderNumber})
+    </insert>
     <insert id="createtracking" parameterType="java.util.List">
         INSERT INTO order_tracking (
         order_id,

@@ -23,6 +23,7 @@ public enum MessageCode {
   ORDER_ALREADY_CANCELLED("E17", "Đơn hàng đã bị hủy"),
 
   TOTAL_AMOUNT_MISMATCH("E18", "Tổng tiền không khớp với tổng tiền đơn hàng"),
+  STATUS_PARTNER_INVALID("E19", "The status partner is not valid."),
   SHIPPING_NOT_FOUND("SHIPPING_NOT_FOUND", "Phương thức vận chuyển không tồn tại"),
   INVALID_SHIPPING_FEE("INVALID_SHIPPING_FEE", "Phí vận chuyển không hợp lệ"),
   INVALID_ORDER("INVALID_ORDER", "Thông tin đơn hàng không hợp lệ"),

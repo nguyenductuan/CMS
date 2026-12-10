@@ -1,8 +1,9 @@
 package com.vt.cms.order.domain.enums;
 
+import com.vt.cms.Exception.BusinessException;
+import com.vt.cms.base.enums.MessageCode;
 import java.util.Arrays;
 import java.util.EnumSet;
-import java.util.Optional;
 import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -36,7 +37,7 @@ public enum OrderTrackingStatus {
   S102("102", OrderStatus.WAIT_SHIPPING, "Lấy hàng thất bại"),
   S103("103", OrderStatus.WAIT_SHIPPING, "Đơn hàng giao cho bưu cục"),
   S104("104", OrderStatus.WAIT_SHIPPING, "Đơn hàng đã giao cho bưu tá"),
-  S200("200", OrderStatus.WAIT_SHIPPING, "ViettelPost đã tiếp nhận vận đơn"),
+  S200("200", OrderStatus.SHIPPING, "ViettelPost đã tiếp nhận vận đơn"),
   S201("201", OrderStatus.CANCELLED, "Đơn hàng được hủy bởi VTP"),
   S202("202", OrderStatus.SHIPPING, "Đơn hàng đã đến Việt Nam - chưa thông quan"),
   S300("300", OrderStatus.SHIPPING, "Đơn hàng đã đến Việt Nam"),
@@ -63,9 +64,10 @@ public enum OrderTrackingStatus {
   private final OrderStatus orderStatus;
   private final String buyerMsg;
 
-  public static Optional<OrderTrackingStatus> fromEvtpStatus(String evtpStatus) {
+  public static OrderTrackingStatus fromEvtpStatus(String evtpStatus) {
     return Arrays.stream(values())
         .filter(status -> status.getValue().equals(evtpStatus))
-        .findFirst();
+        .findFirst()
+        .orElseThrow(() -> new BusinessException(MessageCode.STATUS_PARTNER_INVALID));
   }
 }

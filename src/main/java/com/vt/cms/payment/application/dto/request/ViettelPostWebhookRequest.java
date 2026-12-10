@@ -6,7 +6,7 @@ import lombok.Data;
 @Data
 public class ViettelPostWebhookRequest {
   private String orderNumber;
-  private String orderReference;
+  private Integer orderReference;
   private Integer status;
   private String statusName;
   private String receiverName;
