@@ -969,6 +969,11 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     return shippingRepository.getAvailableServices();
   }
 
+  @Override
+  public void received(Integer orderId) {
+    uploadOrderStatus(List.of(orderId), OrderStatus.DELIVERED, null);
+  }
+
   public record CancelHistoryConfig(
       RoleAction roleAction,
       TypePersonCancel typePersonCancel,

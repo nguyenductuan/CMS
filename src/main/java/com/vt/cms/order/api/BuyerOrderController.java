@@ -83,4 +83,9 @@ public class BuyerOrderController {
   public OrderDetailResponse order_detail(Integer orderId) {
     return buyerOrderService.orderdetail(orderId);
   }
+
+  @PostMapping("/{orderId}/received")
+  public void received(@PathVariable Integer orderId) {
+    buyerOrderService.received(orderId);
+  }
 }

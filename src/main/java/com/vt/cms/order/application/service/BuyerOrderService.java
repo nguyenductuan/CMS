@@ -41,4 +41,6 @@ public interface BuyerOrderService {
   Map<OrderStatus, Integer> countOrdersByStatus();
 
   List<ShippingServicesResponse> getAvailableServices();
+
+  void received(Integer orderId);
 }
