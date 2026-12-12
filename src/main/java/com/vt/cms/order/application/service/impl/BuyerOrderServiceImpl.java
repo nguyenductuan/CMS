@@ -1,6 +1,7 @@
 package com.vt.cms.order.application.service.impl;
 
 import com.vt.cms.Exception.BusinessException;
+import com.vt.cms.Log.application.service.ActionLogService;
 import com.vt.cms.Log.domain.entity.Actionlog;
 import com.vt.cms.Log.domain.enums.RoleAction;
 import com.vt.cms.Log.domain.repository.OrderActionLogRepository;
@@ -46,6 +47,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
 
   final OrderTrackingRepository orderTrackingRepository;
   final ShippingRepository shippingRepository;
+  final ActionLogService actionLogService;
   private final CampaignProductPort campaignProductPort;
   private final CampaignPort campaignPort;
   private final ProductSkuRepository productSkuRepository;
@@ -61,6 +63,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   public BuyerOrderServiceImpl(
       OrderTrackingRepository orderTrackingRepository,
       ShippingRepository shippingRepository,
+      ActionLogService actionLogService,
       CampaignProductPort campaignProductPort,
       CampaignPort campaignPort,
       ProductSkuRepository productSkuRepository,
@@ -75,6 +78,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
       ViettelPostMockClient viettelPostMockClient) {
     this.orderTrackingRepository = orderTrackingRepository;
     this.shippingRepository = shippingRepository;
+    this.actionLogService = actionLogService;
     this.campaignProductPort = campaignProductPort;
     this.campaignPort = campaignPort;
     this.productSkuRepository = productSkuRepository;
@@ -972,6 +976,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   @Override
   public void received(Integer orderId) {
     uploadOrderStatus(List.of(orderId), OrderStatus.DELIVERED, null);
+    actionLogService.writelog(orderId, null, null, null);
   }
 
   public record CancelHistoryConfig(
