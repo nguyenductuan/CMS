@@ -88,49 +88,10 @@ public class OrderFulfillmentService {
     if (nextStatus == 200) {
       // 1. INSERT bản ghi mới vào viettelpost_mock_shipment
       mockViettelPostService.insertStatus(orderNumber, 200);
-      // 2. UPDATE orders: chỉ thay đổi order_status
-      // Các thông tin khác giữ nguyên
-      //      int changed =
-      //          jdbcTemplate.update(
-      //              """
-      //              UPDATE orders
-      //              SET order_status = 'PREPARING'
-      //              WHERE id = ?
-      //                AND tracking_number = ?
-      //              """,
-      //              orderId,
-      //              orderNumber);
-      //
-      //      if (changed == 0) {
-      //        throw new ResponseStatusException(
-      //            HttpStatus.CONFLICT, "Không tìm thấy đơn hàng hoặc mã vận đơn không khớp");
-      //      }
-
-      // 3. Ghi lịch sử order_tracking
-      //      trackingService.createtracking(List.of(orderId), OrderTrackingStatus.S200);
-
-      // 4. Ghi lịch sử action_log
-
-      // Lấy bản ghi shipment mới nhất (status = 200)
       updatedShipment = mockViettelPostService.get(orderNumber);
     } else if (nextStatus == 500) {
       mockViettelPostService.insertStatus(orderNumber, 500);
       updatedShipment = mockViettelPostService.get(orderNumber);
-      //      int changed =
-      //          jdbcTemplate.update(
-      //              """
-      //               UPDATE orders
-      //              SET order_status = 'SHIPPING'
-      //              WHERE id = ?
-      //                AND tracking_number = ?
-      //              """,
-      //              orderId,
-      //              orderNumber);
-      //      if (changed == 0)
-      //        throw new ResponseStatusException(
-      //            HttpStatus.CONFLICT,
-      //            "Đơn chưa được ViettelPost tiếp nhận (200) hoặc không khớp mã vận đơn");
-      //      trackingService.createtracking(List.of(orderId), OrderTrackingStatus.S500);
     } else {
       int changed =
           jdbcTemplate.update(

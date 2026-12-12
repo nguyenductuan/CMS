@@ -19,7 +19,7 @@ public class ViettelPostMockClient {
   private String webhookUrl;
 
   private String token =
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidXNlcklkIjoyLCJ1c2VybmFtZSI6ImFiYzEyMzQ1NiIsInJvbGUiOiJCVVlFUiIsImlhdCI6MTc5NjkyMDAyNiwiZXhwIjoxNzk2OTIzNjI2fQ.z7p1Xci9qFSslRcgz0lETGVb0wbMleytiAvxlf5yXFA";
+      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidXNlcklkIjoyLCJ1c2VybmFtZSI6ImFiYzEyMzQ1NiIsInJvbGUiOiJCVVlFUiIsImlhdCI6MTc5NzA5MTYyOSwiZXhwIjoxNzk3MDk1MjI5fQ.yulTkmwEw2xWR2vC-Vl-5JfbX9UuF5asj8Ih5gtc9-E";
 
   public MockShipmentResponse createShipment(MockCreateShipmentRequest request) {
     return RestClient.create(properties.getBaseUrl())

@@ -1,13 +1,14 @@
 package com.vt.cms.payment.application.service.Impl;
 
 import com.vt.cms.Exception.BusinessException;
+import com.vt.cms.Log.domain.entity.Actionlog;
+import com.vt.cms.Log.domain.enums.RoleAction;
+import com.vt.cms.Log.domain.repository.OrderActionLogRepository;
 import com.vt.cms.base.enums.MessageCode;
 import com.vt.cms.order.application.dto.response.OrderResponse;
-import com.vt.cms.order.domain.entity.OrderActionLog;
 import com.vt.cms.order.domain.enums.OrderStatus;
 import com.vt.cms.order.domain.enums.OrderSubStatus;
 import com.vt.cms.order.domain.enums.OrderTrackingStatus;
-import com.vt.cms.order.domain.repository.OrderActionLogRepository;
 import com.vt.cms.payment.application.dto.request.PaymentRequest;
 import com.vt.cms.payment.application.dto.request.PaymentupdateRequest;
 import com.vt.cms.payment.application.service.PaymentService;
@@ -148,14 +149,14 @@ public class PaymentServiceImpl implements PaymentService {
   }
 
   public void wirteLogPaymentSuccess(List<OrderResponse> orders) {
-    String role = "Buyer";
+    RoleAction role = RoleAction.BUYER;
     String action = "Đơn hàng đã thanh toán thành công, nhà bán đang chuẩn bị hàng";
     String description = "Đơn hàng đã thanh toán thành công, nhà bán đang chuẩn bị hàng";
     for (OrderResponse order : orders) {
-      OrderActionLog orderActionLog = new OrderActionLog();
-      orderActionLog.setOrder_id(order.getId());
+      Actionlog orderActionLog = new Actionlog();
+      orderActionLog.setOrderId(order.getId());
       orderActionLog.setAction(action);
-      orderActionLog.setRole_action(role);
+      orderActionLog.setRoleAction(role);
       orderActionLog.setDescription(description);
       orderActionLogRepository.saveorder(orderActionLog);
     }

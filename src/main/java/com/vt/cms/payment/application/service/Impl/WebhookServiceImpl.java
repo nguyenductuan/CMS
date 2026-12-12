@@ -1,5 +1,6 @@
 package com.vt.cms.payment.application.service.Impl;
 
+import com.vt.cms.Log.application.service.ActionLogService;
 import com.vt.cms.order.application.service.BuyerOrderService;
 import com.vt.cms.order.domain.enums.EvtpOrderStatus;
 import com.vt.cms.order.domain.enums.OrderTrackingStatus;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 public class WebhookServiceImpl implements WebhookService {
   private final BuyerOrderService buyerOrderService;
   private final TrackingService trackingService;
+  private final ActionLogService actionLogService;
 
   @Override
   public void handel(ViettelPostWebhookRequest request) {
@@ -33,5 +35,7 @@ public class WebhookServiceImpl implements WebhookService {
     // Thêm mới vào tracking
     trackingService.createtracking(
         orderId, evtpstatus, request.getStatus(), request.getOrderNumber());
+    // Thêm action log
+    actionLogService.writelog(orderId, evtpstatus, orderstatus, request.getOrderNumber());
   }
 }

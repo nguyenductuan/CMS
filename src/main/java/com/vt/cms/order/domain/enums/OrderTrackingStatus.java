@@ -45,7 +45,7 @@ public enum OrderTrackingStatus {
   S410("410", OrderStatus.SHIPPING, "Đang vận chuyển - Đơn hàng đã đến bưu cục"),
   S400("400", OrderStatus.SHIPPING, "Đang vận chuyển - Đơn hàng đã đến bưu cục"),
   S500("500", OrderStatus.SHIPPING, "Đang giao hàng - Đơn hàng đang trên đường giao tới bạn"),
-  S501("501", OrderStatus.DELIVERED, "Giao hàng thành công"),
+  S501("501", OrderStatus.SHIPPING, "Giao hàng thành công"),
   S507("507", OrderStatus.SHIPPING, "Đang giao hàng"),
   S508("508", OrderStatus.SHIPPING, "Đang giao hàng"),
   S509("509", OrderStatus.SHIPPING, "Đang giao hàng"),

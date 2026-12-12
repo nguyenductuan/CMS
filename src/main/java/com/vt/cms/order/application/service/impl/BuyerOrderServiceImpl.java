@@ -1,8 +1,10 @@
 package com.vt.cms.order.application.service.impl;
 
 import com.vt.cms.Exception.BusinessException;
+import com.vt.cms.Log.domain.entity.Actionlog;
+import com.vt.cms.Log.domain.enums.RoleAction;
+import com.vt.cms.Log.domain.repository.OrderActionLogRepository;
 import com.vt.cms.base.enums.MessageCode;
-import com.vt.cms.base.enums.RoleAction;
 import com.vt.cms.base.request.Pagerequest;
 import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.campain.application.dto.response.CampaignProductResponse;
@@ -18,7 +20,6 @@ import com.vt.cms.order.application.dto.response.*;
 import com.vt.cms.order.application.service.BuyerOrderService;
 import com.vt.cms.order.application.service.port.CampaignPort;
 import com.vt.cms.order.domain.entity.Order;
-import com.vt.cms.order.domain.entity.OrderActionLog;
 import com.vt.cms.order.domain.entity.OrderItem;
 import com.vt.cms.order.domain.entity.OrderTracking;
 import com.vt.cms.order.domain.enums.*;
@@ -577,10 +578,10 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   private void writeCancelHistory(Order order, CancelSource source) {
 
     CancelHistoryConfig config = getCancelHistoryConfig(source, order.getNotecancel());
-    OrderActionLog orderActionLog = new OrderActionLog();
-    orderActionLog.setOrder_id(order.getOrderId());
+    Actionlog orderActionLog = new Actionlog();
+    orderActionLog.setOrderId(order.getOrderId());
     orderActionLog.setAction(config.action());
-    orderActionLog.setRole_action(config.roleAction().toString());
+    orderActionLog.setRoleAction(config.roleAction());
     orderActionLog.setDescription(config.description());
     orderActionLogRepository.saveorder(orderActionLog);
   }
@@ -629,14 +630,14 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
 
   // Hàm ghi vào lịch sử tác động đơn hàng khi đơn ch thanh toán
   private void writeLogOrder(List<Order> orders) {
-    String role = "Buyer";
+    RoleAction role = RoleAction.BUYER;
     String action = "Đơn hàng đã được đặt";
     String description = "Đơn hàng đã được đặt";
     for (Order order : orders) {
-      OrderActionLog orderActionLog = new OrderActionLog();
-      orderActionLog.setOrder_id(order.getOrderId());
+      Actionlog orderActionLog = new Actionlog();
+      orderActionLog.setOrderId(order.getOrderId());
       orderActionLog.setAction(action);
-      orderActionLog.setRole_action(role);
+      orderActionLog.setRoleAction(role);
       orderActionLog.setDescription(description);
       orderActionLogRepository.saveorder(orderActionLog);
     }
