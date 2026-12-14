@@ -62,8 +62,9 @@
                o.order_status            AS orderStatus,
                otr.order_tracking_status AS trackingNumber,
                o.total_price             AS totalPrice,
-               o.sub_order_status        AS orderSubStatus
-
+               o.sub_order_status        AS orderSubStatus,
+               o.product_id              AS productId,
+               o.total_quantity          AS totalQuantity
         FROM orders o
                  LEFT JOIN (SELECT t1.order_id,
                                    t1.order_tracking_status
@@ -156,7 +157,22 @@
         </foreach>
 
     </update>
-
+    <update id="updateExpectedDelivery">
+        UPDATE orders
+        SET payment_status = 'SUCCESS',
+        payment_success_time = #{expectedDeliveryTime},
+        estimated_delivery_time = DATE_ADD(
+        #{expectedDeliveryTime},
+        INTERVAL 8 DAY
+        ),
+        updated_at = NOW()
+        WHERE id IN
+        <foreach collection="orderIds" item="item" open="("
+                 separator=","
+                 close=")">
+            #{item}
+        </foreach>
+    </update>
     <update id="uploadOrderCancel">
     <![CDATA[
         UPDATE orders
@@ -182,5 +198,12 @@
         UPDATE orders
         SET tracking_number = #{trackingNumber}
         WHERE id = #{orderId}
+    </update>
+
+
+    <update id="updatetotalProductById">
+        UPDATE product_stats
+        SET total_sold = total_sold + #{quantity}
+        WHERE product_id = #{productId}
     </update>
 </mapper>

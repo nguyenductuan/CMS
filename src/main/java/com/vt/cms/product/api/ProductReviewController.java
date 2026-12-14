@@ -1,7 +1,7 @@
 package com.vt.cms.product.api;
 
 import com.vt.cms.base.response.APIRessponse;
-import com.vt.cms.model.dto.CreateReviewRequest;
+import com.vt.cms.product.application.dto.req.CreateReviewRequest;
 import com.vt.cms.product.application.service.ProductReviewService;
 import com.vt.cms.security.JwtAuthenticationFilter;
 import jakarta.servlet.http.HttpServletRequest;

@@ -5,10 +5,10 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vt.cms.Exception.BusinessException;
 import com.vt.cms.base.enums.MessageCode;
+import com.vt.cms.base.request.PageInfo;
 import com.vt.cms.base.request.Pagerequest;
 import com.vt.cms.base.response.BaseResponse;
-import com.vt.cms.model.dto.page.PageInfo;
-import com.vt.cms.model.dto.page.PagingResponse;
+import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.product.application.dto.product.AttributeRequest;
 import com.vt.cms.product.application.dto.product.SkuRequest;
 import com.vt.cms.product.application.dto.product.TypeProductRequest;
@@ -451,12 +451,10 @@ public class ProductServiceImpl implements ProductService {
     return response;
   }
 
-  // TODO Lấy thông tin đánh giá của sản phẩm
   public Double getProductRating(Integer productId) {
     return productRepository.getRating(productId);
   }
 
-  // TODO Lấy thông tin đã bán của sản phẩm
   public int getTotalSold(Integer productId) {
     return productRepository.getotalSold(productId);
   }

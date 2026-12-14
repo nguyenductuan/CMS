@@ -6,6 +6,7 @@ import com.vt.cms.order.application.dto.response.OrderStatusCountDto;
 import com.vt.cms.order.domain.entity.Order;
 import com.vt.cms.order.domain.enums.OrderStatus;
 import com.vt.cms.order.domain.enums.OrderSubStatus;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -37,4 +38,11 @@ public interface OrderRepository {
 
   int updateOrdersTrackingNumber(
       @Param("trackingNumber") String trackingNumber, @Param("orderId") Integer orderId);
+
+  void updatetotalProductById(
+      @Param("productId") Integer productId, @Param("quantity") Integer quantity);
+
+  void updateExpectedDelivery(
+      @Param("orderIds") List<Integer> orderIds,
+      @Param("expectedDeliveryTime") LocalDateTime expectedDeliveryTime);
 }

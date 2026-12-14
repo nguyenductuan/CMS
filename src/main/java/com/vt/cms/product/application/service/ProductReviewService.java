@@ -4,7 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vt.cms.Exception.BusinessException;
 import com.vt.cms.base.enums.MessageCode;
-import com.vt.cms.model.dto.CreateReviewRequest;
+import com.vt.cms.product.application.dto.req.CreateReviewRequest;
 import com.vt.cms.product.application.dto.response.ProductReviewResponse;
 import com.vt.cms.product.domain.entity.ProductReview;
 import com.vt.cms.product.domain.repository.ProductReviewRepository;

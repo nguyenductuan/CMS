@@ -143,6 +143,13 @@ public class PaymentServiceImpl implements PaymentService {
     if (orderId.isEmpty()) {
       throw new BusinessException(MessageCode.ENTITY_NOT_FOUND);
     }
+
+    // Tính thời gian giao hàng dự kiến = thời gian thanh toán + 8 ngày
+    LocalDateTime paymentSuccessTime = request.getTimeTransaction();
+    LocalDateTime expectedDeliveryTime = paymentSuccessTime.plusDays(8);
+    // Cập nhật thời gian giao hàng dự kiến cho các Order
+    orderPort.updateExpectedDelivery(orderIds, expectedDeliveryTime);
+
     orderPort.uploadOrder(orderId, OrderStatus.WAIT_SHIPPING, OrderSubStatus.PREPARING);
     orderTrackingPort.creatTracking(orderId, OrderTrackingStatus.S005);
     wirteLogPaymentSuccess(orderInfo);

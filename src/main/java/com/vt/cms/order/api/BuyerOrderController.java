@@ -3,7 +3,7 @@ package com.vt.cms.order.api;
 import com.vt.cms.base.request.Pagerequest;
 import com.vt.cms.base.response.APIRessponse;
 import com.vt.cms.base.response.BaseResponse;
-import com.vt.cms.model.dto.page.PagingResponse;
+import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.order.application.dto.request.CheckoutPreviewRequest;
 import com.vt.cms.order.application.dto.request.CreateOrderRequest;
 import com.vt.cms.order.application.dto.request.OrderCancelRequest;

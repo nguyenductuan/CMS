@@ -6,16 +6,16 @@ import com.vt.cms.Log.domain.entity.Actionlog;
 import com.vt.cms.Log.domain.enums.RoleAction;
 import com.vt.cms.Log.domain.repository.OrderActionLogRepository;
 import com.vt.cms.base.enums.MessageCode;
+import com.vt.cms.base.request.PageInfo;
 import com.vt.cms.base.request.Pagerequest;
 import com.vt.cms.base.response.BaseResponse;
+import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.campain.application.dto.response.CampaignProductResponse;
 import com.vt.cms.campain.application.dto.response.CampainResponse;
 import com.vt.cms.campain.application.service.port.CampaignProductPort;
 import com.vt.cms.campain.domain.enity.CampainProduct;
 import com.vt.cms.campain.domain.repository.CampainProductRepository;
 import com.vt.cms.campain.domain.repository.CampainRepository;
-import com.vt.cms.model.dto.page.PageInfo;
-import com.vt.cms.model.dto.page.PagingResponse;
 import com.vt.cms.order.application.dto.request.*;
 import com.vt.cms.order.application.dto.response.*;
 import com.vt.cms.order.application.service.BuyerOrderService;
@@ -977,7 +977,20 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   public void received(Integer orderId) {
     uploadOrderStatus(List.of(orderId), OrderStatus.DELIVERED, null);
     updateCustomerReceivedAt(orderId);
+    Order order = orderRepository.getOrderById(orderId);
+    System.out.println("ABCD" + order);
+    updatetotalProductById(order.getProductId(), order.getTotalQuantity());
     actionLogService.writelog(orderId, OrderTrackingStatus.S501);
+  }
+
+  @Override
+  public void getupdateExpectedDelivery(
+      List<Integer> orderIds, LocalDateTime expectedDeliveryTime) {
+    orderRepository.updateExpectedDelivery(orderIds, expectedDeliveryTime);
+  }
+
+  public void updatetotalProductById(Integer productId, Integer quantity) {
+    orderRepository.updatetotalProductById(productId, quantity);
   }
 
   public void updateCustomerReceivedAt(Integer orderId) {

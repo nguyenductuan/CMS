@@ -5,6 +5,7 @@ import com.vt.cms.order.application.service.BuyerOrderService;
 import com.vt.cms.order.domain.enums.OrderStatus;
 import com.vt.cms.order.domain.enums.OrderSubStatus;
 import com.vt.cms.payment.application.service.port.OrderPort;
+import java.time.LocalDateTime;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
@@ -14,6 +15,11 @@ public class PaymentOrderAdapter implements OrderPort {
 
   public PaymentOrderAdapter(BuyerOrderService buyerOrderService) {
     this.buyerOrderService = buyerOrderService;
+  }
+
+  @Override
+  public void updateExpectedDelivery(List<Integer> orderIds, LocalDateTime expectedDeliveryTime) {
+    buyerOrderService.getupdateExpectedDelivery(orderIds, expectedDeliveryTime);
   }
 
   @Override

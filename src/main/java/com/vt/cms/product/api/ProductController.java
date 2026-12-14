@@ -3,7 +3,7 @@ package com.vt.cms.product.api;
 import com.vt.cms.base.request.Pagerequest;
 import com.vt.cms.base.response.APIRessponse;
 import com.vt.cms.base.response.BaseResponse;
-import com.vt.cms.model.dto.page.PagingResponse;
+import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.product.application.dto.req.CreateProductRequest;
 import com.vt.cms.product.application.dto.response.ProductResponse;
 import com.vt.cms.product.application.service.ProductService;

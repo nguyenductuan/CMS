@@ -2,10 +2,10 @@ package com.vt.cms.campain.application.service;
 
 import com.vt.cms.base.request.Pagerequest;
 import com.vt.cms.base.response.BaseResponse;
+import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.campain.application.dto.request.CreatedCampainRequest;
 import com.vt.cms.campain.application.dto.response.CampainResponse;
 import com.vt.cms.campain.domain.enums.CampainStatus;
-import com.vt.cms.model.dto.page.PagingResponse;
 import java.util.List;
 
 public interface CampainService {

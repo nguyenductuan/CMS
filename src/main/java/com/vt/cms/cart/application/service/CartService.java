@@ -1,5 +1,7 @@
-//package com.vt.cms.cart.application.service;
-//
-///** @deprecated Use {@link CartUseCase}; retained as a compatibility alias. */
-//@Deprecated
-//public interface CartService extends CartUseCase {}
+package com.vt.cms.cart.application.service;
+
+import com.vt.cms.cart.application.dto.req.AddCartRequest;
+
+public interface CartService {
+  void addToCart(AddCartRequest request);
+}

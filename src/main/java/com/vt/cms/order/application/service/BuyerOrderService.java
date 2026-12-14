@@ -2,7 +2,7 @@ package com.vt.cms.order.application.service;
 
 import com.vt.cms.base.request.Pagerequest;
 import com.vt.cms.base.response.BaseResponse;
-import com.vt.cms.model.dto.page.PagingResponse;
+import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.order.application.dto.request.CheckoutPreviewRequest;
 import com.vt.cms.order.application.dto.request.CreateOrderRequest;
 import com.vt.cms.order.application.dto.request.OrderCancelRequest;
@@ -12,6 +12,7 @@ import com.vt.cms.order.domain.entity.Order;
 import com.vt.cms.order.domain.enums.CancelSource;
 import com.vt.cms.order.domain.enums.OrderStatus;
 import com.vt.cms.order.domain.enums.OrderSubStatus;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
@@ -43,4 +44,6 @@ public interface BuyerOrderService {
   List<ShippingServicesResponse> getAvailableServices();
 
   void received(Integer orderId);
+
+  void getupdateExpectedDelivery(List<Integer> orderIds, LocalDateTime expectedDeliveryTime);
 }
