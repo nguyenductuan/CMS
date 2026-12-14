@@ -138,7 +138,12 @@
 
     </select>
 
-
+    <update id="updateCustomerReceivedAt">
+        UPDATE orders
+        SET delivery_at = NOW(),
+            is_review   = false
+        WHERE id = #{orderId}
+    </update>
     <update id="uploadstatus">
         UPDATE orders
         SET order_status = #{orderStatus},

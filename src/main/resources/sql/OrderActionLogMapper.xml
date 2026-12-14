@@ -15,12 +15,10 @@
         INSERT INTO order_action_log (order_id,
                                       action,
                                       role_action,
-                                      description,
-                                      ordernumber)
+                                      description)
         VALUES (#{orderId},
                 #{action},
                 #{roleAction},
-                #{description},
-                #{orderNumber})
+                #{description})
     </insert>
 </mapper>

@@ -4,7 +4,6 @@ import com.vt.cms.Log.application.service.ActionLogService;
 import com.vt.cms.Log.domain.entity.Actionlog;
 import com.vt.cms.Log.domain.enums.RoleAction;
 import com.vt.cms.Log.domain.repository.OrderActionLogRepository;
-import com.vt.cms.order.domain.enums.EvtpOrderStatus;
 import com.vt.cms.order.domain.enums.OrderTrackingStatus;
 import java.util.Map;
 import org.springframework.stereotype.Service;
@@ -20,6 +19,7 @@ public class ActionLogServiceImpl implements ActionLogService {
           Map.entry(OrderTrackingStatus.S400, "Đơn vị vận chuyển đang giao hàng"),
           Map.entry(OrderTrackingStatus.S410, "Đơn vị vận chuyển đang giao hàng"),
           Map.entry(OrderTrackingStatus.S500, "Đơn vị vận chuyển đang giao hàng"),
+          Map.entry(OrderTrackingStatus.S501, "Đã giao hàng"),
           Map.entry(OrderTrackingStatus.S507, "Đơn vị vận chuyển đang giao hàng"),
           Map.entry(OrderTrackingStatus.S508, "Đơn vị vận chuyển đang giao hàng"),
           Map.entry(OrderTrackingStatus.S509, "Đơn vị vận chuyển đang giao hàng"));
@@ -30,17 +30,14 @@ public class ActionLogServiceImpl implements ActionLogService {
   }
 
   @Override
-  public void writelog(
-      Integer orderId,
-      EvtpOrderStatus evtpOrderStatus,
-      OrderTrackingStatus status,
-      String orderNumber) {
+  public void writelog(Integer orderId, OrderTrackingStatus status) {
+
     String action = SHIPPING_ACTION_MAP.get(status);
     RoleAction roleaction = roleaction(status);
     Actionlog orderActionLog = new Actionlog();
     orderActionLog.setOrderId(orderId);
     orderActionLog.setAction(action);
-    orderActionLog.setOrderNumber(orderNumber);
+
     orderActionLog.setRoleAction(roleaction);
     orderActionLog.setDescription(action);
     orderActionLogRepository.saveorder(orderActionLog);
@@ -52,6 +49,9 @@ public class ActionLogServiceImpl implements ActionLogService {
         || status == OrderTrackingStatus.S200
         || status == OrderTrackingStatus.S500) {
       return RoleAction.SHIPPING_UNIT;
+    }
+    if (status == OrderTrackingStatus.S501) {
+      return RoleAction.BUYER;
     } else {
       return RoleAction.SYSTEM;
     }

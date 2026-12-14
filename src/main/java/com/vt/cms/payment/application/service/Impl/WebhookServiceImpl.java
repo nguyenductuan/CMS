@@ -36,6 +36,6 @@ public class WebhookServiceImpl implements WebhookService {
     trackingService.createtracking(
         orderId, evtpstatus, request.getStatus(), request.getOrderNumber());
     // Thêm action log
-    actionLogService.writelog(orderId, evtpstatus, orderstatus, request.getOrderNumber());
+    actionLogService.writelog(orderId, orderstatus);
   }
 }

@@ -12,6 +12,8 @@ import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface OrderRepository {
+  void updateCustomerReceivedAt(@Param("orderId") Integer orderId);
+
   int saveAll(List<Order> orders);
 
   int uploadOrderCancel(@Param("order") Order order);

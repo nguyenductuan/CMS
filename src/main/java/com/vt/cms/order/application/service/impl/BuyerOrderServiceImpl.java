@@ -148,7 +148,6 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   @Override
   public void uploadOrderStatus(
       List<Integer> orderId, OrderStatus orderStatus, OrderSubStatus orderSubStatus) {
-
     orderRepository.uploadstatus(orderId, orderStatus, orderSubStatus);
   }
 
@@ -974,9 +973,16 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   }
 
   @Override
+  @Transactional
   public void received(Integer orderId) {
     uploadOrderStatus(List.of(orderId), OrderStatus.DELIVERED, null);
-    actionLogService.writelog(orderId, null, null, null);
+    updateCustomerReceivedAt(orderId);
+    actionLogService.writelog(orderId, OrderTrackingStatus.S501);
+  }
+
+  public void updateCustomerReceivedAt(Integer orderId) {
+
+    orderRepository.updateCustomerReceivedAt(orderId);
   }
 
   public record CancelHistoryConfig(
