@@ -4,7 +4,6 @@ import com.vt.cms.viettelmock.config.ViettelMockProperties;
 import com.vt.cms.viettelmock.dto.MockCreateShipmentRequest;
 import com.vt.cms.viettelmock.dto.MockShipmentResponse;
 import lombok.RequiredArgsConstructor;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
@@ -14,12 +13,7 @@ import org.springframework.web.client.RestClient;
 public class ViettelPostMockClient {
   private final ViettelMockProperties properties;
   private final RestClient.Builder restClientBuilder;
-
-  @Value("${viettel.mock.webhook-url}")
-  private String webhookUrl;
-
-  private String token =
-      "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwidXNlcklkIjoyLCJ1c2VybmFtZSI6ImFiYzEyMzQ1NiIsInJvbGUiOiJCVVlFUiIsImlhdCI6MTc5NzA5MTYyOSwiZXhwIjoxNzk3MDk1MjI5fQ.yulTkmwEw2xWR2vC-Vl-5JfbX9UuF5asj8Ih5gtc9-E";
+  private final ViettelPostTokenManager tokenManager;
 
   public MockShipmentResponse createShipment(MockCreateShipmentRequest request) {
     return RestClient.create(properties.getBaseUrl())
@@ -31,28 +25,15 @@ public class ViettelPostMockClient {
   }
 
   public void sendStatus(MockShipmentResponse shipment) {
-    System.out.println("========== SEND STATUS START ==========");
-    System.out.println("Webhook URL: " + webhookUrl);
-    System.out.println("Shipment: " + shipment);
+    RestClient client = restClientBuilder.build();
 
-    try {
-      RestClient client = restClientBuilder.build();
-
-      client
-          .post()
-          .uri(webhookUrl)
-          .header("Authorization", "Bearer " + token)
-          .contentType(MediaType.APPLICATION_JSON)
-          .body(shipment)
-          .retrieve()
-          .toBodilessEntity();
-
-      System.out.println("========== SEND STATUS SUCCESS ==========");
-
-    } catch (Exception ex) {
-      System.out.println("========== SEND STATUS ERROR ==========");
-      System.out.println("Webhook HTTP status: {}" + ex.getStackTrace());
-      throw ex;
-    }
+    client
+        .post()
+        .uri(properties.getWebhookUrl())
+        .header("Authorization", "Bearer " + tokenManager.getAccessToken())
+        .contentType(MediaType.APPLICATION_JSON)
+        .body(shipment)
+        .retrieve()
+        .toBodilessEntity();
   }
 }
