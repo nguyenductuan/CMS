@@ -2,6 +2,7 @@ package com.vt.cms.campain.application.service.Impl;
 
 import com.vt.cms.Exception.BusinessException;
 import com.vt.cms.base.enums.MessageCode;
+import com.vt.cms.base.request.PageInfo;
 import com.vt.cms.base.request.Pagerequest;
 import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.base.response.PagingResponse;
