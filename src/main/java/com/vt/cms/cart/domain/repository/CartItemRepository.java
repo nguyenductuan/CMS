@@ -1,45 +1,48 @@
 package com.vt.cms.cart.domain.repository;
 
 import com.vt.cms.cart.domain.entity.CartItem;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Param;
-
 import java.util.List;
+import org.apache.ibatis.annotations.Delete;
+import org.apache.ibatis.annotations.Insert;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Options;
+import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.Select;
+import org.apache.ibatis.annotations.Update;
 
 @Mapper
 public interface CartItemRepository {
 
-    /**
-     * Thêm bản ghi insert cart item. Các tham số và giá trị trả về được mô tả bởi chữ ký phương thức.
-     */
-    int insertCartItem(CartItem cartItem);
+  @Insert("INSERT INTO cart_item (cart_id, product_id, sku_id, quantity) "
+      + "VALUES (#{cartId}, #{productId}, #{skuId}, #{quantity})")
+  @Options(useGeneratedKeys = true, keyProperty = "id")
+  int insertCartItem(CartItem cartItem);
 
-    /**
-     * Tìm kiếm find by sku and cart. Các tham số và giá trị trả về được mô tả bởi chữ ký phương thức.
-     */
-    CartItem findBySkuAndCart(
-            @Param("cartId") int cartId,
-            @Param("skuId") int skuId);
+  @Select("SELECT ci.id, ci.cart_id AS cartId, ci.product_id AS productId, "
+      + "ci.sku_id AS skuId, ci.quantity, p.name AS productName, ps.price AS productPrice "
+      + "FROM cart_item ci JOIN products p ON p.id = ci.product_id "
+      + "JOIN product_sku ps ON ps.id = ci.sku_id "
+      + "WHERE ci.cart_id = #{cartId} AND ci.sku_id = #{skuId} LIMIT 1")
+  CartItem findBySkuAndCart(@Param("cartId") int cartId, @Param("skuId") int skuId);
 
-    /**
-     * Cập nhật update cart item. Các tham số và giá trị trả về được mô tả bởi chữ ký phương thức.
-     */
-    int updateCartItem(CartItem cartItem);
+  @Update("UPDATE cart_item SET quantity = #{quantity} WHERE id = #{id}")
+  int updateCartItem(CartItem cartItem);
 
-    /**
-     * Thực hiện truy cập dữ liệu fin by cart id. Các tham số và giá trị trả về được mô tả bởi chữ ký phương thức.
-     */
-    List<CartItem> finByCartId(@Param("cartId") int cartId);
+  @Select("SELECT ci.id, ci.cart_id AS cartId, ci.product_id AS productId, "
+      + "ci.sku_id AS skuId, ci.quantity, p.name AS productName, ps.price AS productPrice "
+      + "FROM cart_item ci JOIN products p ON p.id = ci.product_id "
+      + "JOIN product_sku ps ON ps.id = ci.sku_id WHERE ci.cart_id = #{cartId}")
+  List<CartItem> finByCartId(@Param("cartId") int cartId);
 
-    /**
-     * Xóa delete product cart. Các tham số và giá trị trả về được mô tả bởi chữ ký phương thức.
-     */
-    int deleteProductCart(
-            @Param("productIds") List<Integer> productIds,
-            @Param("cartId") Integer cartId);
+  @Delete({"<script>",
+      "DELETE FROM cart_item WHERE cart_id = #{cartId} AND product_id IN",
+      "<foreach collection='productIds' item='productId' open='(' separator=',' close=')'>",
+      "#{productId}",
+      "</foreach>",
+      "</script>"})
+  int deleteProductCart(@Param("productIds") List<Integer> productIds,
+      @Param("cartId") Integer cartId);
 
-    /**
-     * Lấy dữ liệu get cart item count by id. Các tham số và giá trị trả về được mô tả bởi chữ ký phương thức.
-     */
-    int getCartItemCountById(@Param("cartId") int cartId);
+  @Select("SELECT COALESCE(SUM(quantity), 0) FROM cart_item WHERE cart_id = #{cartId}")
+  int getCartItemCountById(@Param("cartId") int cartId);
 }
