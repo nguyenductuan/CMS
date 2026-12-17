@@ -5,7 +5,7 @@ import com.vt.cms.cart.application.dto.req.DeleteRequest;
 import com.vt.cms.cart.domain.entity.Cart;
 
 public interface CartService {
-  void addToCart(AddCartRequest request);
+  void addToCart(AddCartRequest request, Integer userId);
 
   Cart getCart(Integer userId);
 

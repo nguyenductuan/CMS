@@ -127,6 +127,10 @@
             #{id}
         </foreach>
     </select>
-
+    <select id="findBySkuid">
+        SELECT *
+        FROM campain_product
+        where sku_id = #{skuId}
+    </select>
 
 </mapper>

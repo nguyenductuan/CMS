@@ -9,9 +9,14 @@ import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface CampainProductRepository {
+  CampainProduct findBySkuid(@Param("skuId") Integer skuId);
+
   List<CampaignProductResponse> findCampainProductById(@Param("campaign_id") Integer campaignId);
 
-  int restoreStock(@Param("campaignId") Integer campaignId, @Param("skuId") Integer skuId, @Param("quantity") Integer quantity);
+  int restoreStock(
+      @Param("campaignId") Integer campaignId,
+      @Param("skuId") Integer skuId,
+      @Param("quantity") Integer quantity);
 
   List<CampainProduct> findCampaignProductByCampaignIdIn(Collection<Integer> ids);
 
