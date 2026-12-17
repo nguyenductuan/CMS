@@ -78,11 +78,12 @@ public class BuyerOrderController {
     return ResponseEntity.ok(new APIRessponse(200, "Lấy số lượng đơn hàng thành công", result));
   }
 
-  // Chi tiết đơn hàng
-  @GetMapping("{product_id}")
-  public OrderDetailResponse order_detail(Integer orderId) {
+// Chi tiết đơn hàng
+@GetMapping("/{order_id}")
+public OrderDetailResponse order_detail(
+        @PathVariable("order_id") Integer orderId) {
     return buyerOrderService.orderdetail(orderId);
-  }
+}
 
   @PostMapping("/{orderId}/received")
   public void received(@PathVariable Integer orderId) {
