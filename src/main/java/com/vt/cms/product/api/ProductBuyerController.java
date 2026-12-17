@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping
 @RestController("b/v1/products")
 public class ProductBuyerController {
-  @Autowired private final ProductService productService;
+ private final ProductService productService;
 
   public ProductBuyerController(ProductService productService) {
     this.productService = productService;
