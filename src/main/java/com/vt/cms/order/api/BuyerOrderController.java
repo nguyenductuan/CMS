@@ -79,7 +79,7 @@ public class BuyerOrderController {
   }
 
   // Chi tiết đơn hàng
-  @GetMapping("{id}")
+  @GetMapping("{product_id}")
   public OrderDetailResponse order_detail(Integer orderId) {
     return buyerOrderService.orderdetail(orderId);
   }
