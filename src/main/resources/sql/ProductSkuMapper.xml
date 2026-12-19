@@ -63,8 +63,6 @@
         FROM product_sku
         WHERE product_id = #{product_id}
           AND is_deleted = 'false'
-          AND status = 'ACTIVE'
-
         ORDER BY id DESC
     </select>
 
@@ -95,11 +93,11 @@
 
     <update id="softDeleteByProductId">
         UPDATE product_sku
-        SET is_deleted = 'true',
+        SET is_deleted =1,
             updated_at = NOW(),
             updated_by = 'SYSTEM'
         WHERE product_id = #{productId}
-          AND is_deleted = 'false'
+          AND is_deleted = 0
     </update>
 
     <update id="updateByProductIdAndSkuCode">
@@ -118,7 +116,7 @@
             updated_by   = #{sku.updated_by}
         WHERE product_id = #{sku.product_id}
           AND sku_code = #{sku.sku_code}
-          AND is_deleted = 'false'
+          AND is_deleted = 0
     </update>
     <select id="findSkuByIds" resultMap="Product_SkuResultMap">
         SELECT *

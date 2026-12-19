@@ -184,9 +184,7 @@ public enum MessageCode {
   DU_LIEU_SAN_PHAM_KHONG_THE_CHUYEN_DOI_SANG_JSON(
       "DU_LIEU_SAN_PHAM_KHONG_THE_CHUYEN_DOI_SANG_JSON",
       "Dữ liệu sản phẩm không thể chuyển đổi sang JSON"),
-  CHI_DUOC_XOA_SAN_PHAM_DANG_CHO_DUYET_HOAC_DA_BI_TU_CHOI(
-      "CHI_DUOC_XOA_SAN_PHAM_DANG_CHO_DUYET_HOAC_DA_BI_TU_CHOI",
-      "Chỉ được xóa sản phẩm đang chờ duyệt hoặc đã bị từ chối"),
+  CHI_DUOC_XOA_SAN_PHAM_DANG_CHO_DUYET("E020", "Chỉ được xóa sản phẩm đang chờ duyệt"),
   PRODUCT_UPDATE_IN_CAMPAIGN("ERR_021", "Sản phẩm đang trong chiến dịch"),
   KHONG_THE_XOA_SAN_PHAM_DANG_THAM_GIA_CAMPAGIN(
       "KHONG_THE_XOA_SAN_PHAM_DANG_THAM_GIA_CAMPAGIN",

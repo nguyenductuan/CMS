@@ -40,7 +40,7 @@
         <result column="update_at"
                 property="updateAt"
                 jdbcType="TIMESTAMP"/>
-
+        <result property="skuCount" column="skuCount"/>
         <result column="approved_time"
                 property="approvedTime"
                 jdbcType="TIMESTAMP"/>
@@ -98,88 +98,84 @@
 
     <select id="getproduct1" resultType="com.vt.cms.product.domain.entity.ProductDetail">
 
-        SELECT
-            /* =========================
-               PRODUCT
-               ========================= */
+        SELECT p.id                   AS id,
 
-            p.id                   AS id,
+               c.id                   AS campaign_id,
 
-            c.id                   AS campaign_id,
+               p.name                 AS name,
 
-            p.name                 AS name,
+               p.json_medias          AS json_medias,
 
-            p.json_medias          AS json_medias,
+               p.json_images          AS json_images,
 
-            p.json_images          AS json_images,
+               p.json_attributes      AS json_attributes,
 
-            p.json_attributes      AS json_attributes,
+               p.json_attributes_name AS attributesName,
 
-            p.json_attributes_name AS attributesName,
+               p.type_products        AS type_products,
 
-            p.type_products        AS type_products,
+               p.type_products_name   AS type_products_name,
 
-            p.type_products_name   AS type_products_name,
+               p.description          AS description,
 
-            p.description          AS description,
+               p.status               AS status,
 
-            p.status               AS status,
+               p.created_at           AS createAt,
 
-            p.created_at           AS createAt,
+               p.updated_at           AS updatedAt,
 
-            p.updated_at           AS updatedAt,
             /* =========================
                CAMPAIGN
                ========================= */
 
-            c.status               AS campaign_status,
-            c.name                 AS campaign_name,
-            c.description          AS campaign_description,
-            c.discount             AS campaign_discount,
+               c.status               AS campaign_status,
+               c.name                 AS campaign_name,
+               c.description          AS campaign_description,
+               c.discount             AS campaign_discount,
 
-            c.start_time           AS campaign_start_at,
+               c.start_time           AS campaign_start_at,
 
-            c.end_time             AS campaign_end_at,
+               c.end_time             AS campaign_end_at,
             /* =========================
                SKU
                ========================= */
-            COALESCE(
-                    (SELECT CONCAT(
-                                    '[',
-                                    GROUP_CONCAT(
-                                            JSON_OBJECT(
-                                                    'id', ps.id,
-                                                    'sku_code', ps.sku_code,
-                                                    'attribute', ps.attribute,
-                                                    'type_product', ps.type_product,
-                                                    'price', ps.price,
-                                                    'stock', ps.stock,
-                                                    'weight_gram', ps.weight_gram,
-                                                    'length_cm', ps.length_cm,
-                                                    'width_cm', ps.width_cm,
-                                                    'height_cm', ps.height_cm,
-                                                    'image_url', ps.image_url,
-                                                    'status', ps.status,
-                                                    'campaign_product_status', cp2.status,
-                                                    'price_campaign', cp2.price,
-                                                    'price_discount_campaign', cp2.price_discount,
-                                                    'stock_campaign', cp2.stock_campaign
-                                            )
-                                            ORDER BY ps.id
-                                            SEPARATOR ','
-                                    ),
-                                    ']'
-                            )
-                     FROM campain_product cp2
-                              INNER JOIN product_sku ps
-                                         ON ps.id = cp2.sku_id
-                                             AND ps.product_id = cp2.product_id
-                     WHERE cp2.campaign_id = c.id
-                       AND cp2.product_id = p.id
-                       AND cp2.is_deleted = 'false'
-                       AND ps.is_deleted = 'false'),
-                    '[]'
-            )                      AS skus
+               COALESCE(
+                       (SELECT CONCAT(
+                                       '[',
+                                       GROUP_CONCAT(
+                                               JSON_OBJECT(
+                                                       'id', ps.id,
+                                                       'sku_code', ps.sku_code,
+                                                       'attribute', ps.attribute,
+                                                       'type_product', ps.type_product,
+                                                       'price', ps.price,
+                                                       'stock', ps.stock,
+                                                       'weight_gram', ps.weight_gram,
+                                                       'length_cm', ps.length_cm,
+                                                       'width_cm', ps.width_cm,
+                                                       'height_cm', ps.height_cm,
+                                                       'image_url', ps.image_url,
+                                                       'status', ps.status,
+                                                       'campaign_product_status', cp2.status,
+                                                       'price_campaign', cp2.price,
+                                                       'price_discount_campaign', cp2.price_discount,
+                                                       'stock_campaign', cp2.stock_campaign
+                                               )
+                                               ORDER BY ps.id
+                                               SEPARATOR ','
+                                       ),
+                                       ']'
+                               )
+                        FROM campain_product cp2
+                                 INNER JOIN product_sku ps
+                                            ON ps.id = cp2.sku_id
+                                                AND ps.product_id = cp2.product_id
+                        WHERE cp2.campaign_id = c.id
+                          AND cp2.product_id = p.id
+                          AND cp2.is_deleted = 'false'
+                          AND ps.is_deleted = 'false'),
+                       '[]'
+               )                      AS skus
         FROM campaign c
 
                  INNER JOIN products p
@@ -191,29 +187,34 @@
     </select>
 
     <select id="detailProduct" resultType="com.vt.cms.product.application.dto.response.ProductResponse">
-        SELECT id,
-               name,
-               created_at,
-               created_by,
-               is_deleted,
-               updated_at,
-               updated_by,
-
-               description,
-               json_images,
-               json_attributes AS jsonAttributesRaw,
-               json_medias,
-               status,
-               json_attributes_name,
-               type_products_name,
-               type_products   AS typeProductsRaw,
-               cancel_at,
-               cancel_by,
-               approve_by,
-               approved_time
-        FROM products
-        WHERE id = #{productId}
-          AND is_deleted = 'false'
+        SELECT p.id,
+               p.name,
+               p.created_at,
+               p.created_by,
+               p.is_deleted,
+               p.updated_at,
+               p.updated_by,
+               p.description,
+               p.json_images,
+               p.json_attributes         AS jsonAttributesRaw,
+               p.json_medias,
+               p.status,
+               p.json_attributes_name,
+               p.type_products_name,
+               p.type_products           AS typeProductsRaw,
+               p.cancel_at,
+               p.stock,
+               (SELECT COUNT(*)
+                FROM product_sku ps
+                WHERE ps.product_id = p.id
+                  AND ps.is_deleted = 0) AS skuCount,
+               p.cancel_by,
+               p.cancel_by_role,
+               p.approve_by,
+               p.approved_time
+        FROM products p
+        WHERE p.id = #{productId}
+          AND p.is_deleted = 0
     </select>
 
     <select id="getProductById" resultType="com.vt.cms.product.domain.entity.Product">
@@ -251,10 +252,10 @@
             type_products        = #{product.typeProducts},
             type_products_name   = #{product.typeProductsName},
             updated_at           = #{product.updatedAt},
-            updated_by           = #{id}
+            updated_by           = #{userId}
         WHERE id = #{id}
-          AND is_deleted = 'false'
-          AND status IN ('PENDING_APPROVAL', 'REJECTED')
+          AND is_deleted = 0
+          AND status = 'PENDING'
     </update>
     <select id="listproduct"
             resultType="com.vt.cms.product.application.dto.response.ProductResponse">
@@ -264,6 +265,10 @@
         p.description,
         p.created_at,
         p.stock,
+        p.cancel_by,
+        p.cancel_by_role,
+        p.cancel_at,
+        p.cancel_reason,
         p.updated_at,
         p.created_by,
         p.is_deleted,
@@ -275,7 +280,6 @@
         p.type_products AS typeProductsRaw,
         p.type_products_name,
         p.json_images,
-
         p.json_medias,
         (
         SELECT COUNT(*)
@@ -353,30 +357,32 @@
             approved_time = NOW(),
             updated_by    = #{user_id}
         WHERE id = #{product_id}
-          AND is_deleted = 'false'
-          AND status IN ('PENDING_APPROVAL', 'REJECTED')
+          AND is_deleted = 0
+          AND status = 'PENDING'
     </update>
 
 
     <update id="rejectProduct">
         UPDATE products
-        SET status        = 'REJECTED',
-            cancel_at     = NOW(),
-            updated_at    = NOW(),
-            cancel_reason = #{reason},
-            cancel_by     = #{cancel_by}
+        SET status         = 'REJECTED',
+            cancel_at      = NOW(),
+            updated_at     = NOW(),
+            cancel_reason  = #{reason},
+            cancel_by      = #{cancel_by},
+            cancel_by_role = #{role}
         WHERE id = #{id}
-          AND is_deleted = 'false'
-          AND status IN ('PENDING_APPROVAL')
+          AND is_deleted = 0
+          AND status = 'PENDING'
     </update>
 
     <update id="deleteproduct">
         UPDATE products
-        SET is_deleted = 'true',
-            updated_at = NOW()
+        SET is_deleted = 1,
+            updated_at = NOW(),
+            updated_by= #{userId}
         WHERE id = #{productId}
-          AND is_deleted = 'false'
-          AND status IN ('PENDING_APPROVAL', 'REJECTED')
+          AND is_deleted = 0
+          AND status = 'PENDING'
           AND NOT EXISTS (SELECT 1
                           FROM campain_product cp
                           WHERE cp.product_id = products.id
@@ -389,7 +395,7 @@
         WHERE product_id = #{productId}
     </select>
 
-    <select id="getotalSold">
+    <select id="getTotalSold">
         SELECT total_sold
         FROM product_stats
         WHERE product_id = #{productId}

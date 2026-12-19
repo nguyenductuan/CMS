@@ -92,7 +92,7 @@ public class ProductServiceImpl implements ProductService {
             productId,
             sku.getSku_code(),
             rows);
-        throw new IllegalStateException("Không thể cập nhật SKU: " + sku.getSku_code());
+        throw new BusinessException(MessageCode.SKU_KHONG_HOP_LE);
       }
     }
   }
@@ -114,7 +114,6 @@ public class ProductServiceImpl implements ProductService {
     return sku;
   }
 
-  /** Lưu dữ liệu save skus. Các tham số và kết quả tuân theo chữ ký phương thức. */
   private void saveSkus(Integer productId, List<SkuRequest> requests, Integer userId) {
     for (SkuRequest request : requests) {
       Product_Sku sku = mapSkuFields(productId, request);
@@ -127,7 +126,7 @@ public class ProductServiceImpl implements ProductService {
             productId,
             sku.getSku_code(),
             rows);
-        throw new IllegalStateException("Không thể lưu SKU: " + sku.getSku_code());
+        throw new BusinessException(MessageCode.SKU_KHONG_HOP_LE);
       }
     }
   }
@@ -136,8 +135,8 @@ public class ProductServiceImpl implements ProductService {
   /** Thực hiện xử lý nghiệp vụ detail */
   public ProductResponse detail(Integer product_id) {
     ProductResponse product = productRepository.detailProduct(product_id);
-    if (product == null || "true".equalsIgnoreCase(product.getIsDeleted())) {
-      log.warn("Product detail not found. productId={}", product_id);
+    System.out.println("product" + product);
+    if (product == null) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
     ProductResponse response = new ProductResponse();
@@ -145,7 +144,6 @@ public class ProductServiceImpl implements ProductService {
     response.setName(product.getName());
     response.setDescription(product.getDescription());
     response.setStatus(product.getStatus());
-    // Reuse existing product lookup; keep detailProduct SQL unchanged.
     Product approverInfo = productRepository.getProductById(product_id);
     if (approverInfo != null) {
       response.setApproveBy(approverInfo.getApproveBy());
@@ -159,10 +157,14 @@ public class ProductServiceImpl implements ProductService {
     response.setJsonImages(product.getJsonImages());
     response.setJsonMedias(product.getJsonMedias());
     response.setUpdatedAt(product.getUpdatedAt());
-
+    response.setSkuCount(product.getSkuCount());
+    response.setTotalSolid(getTotalSold(product_id));
+    response.setStock(product.getStock());
+    response.setCancelBy(product.getCancelBy());
+    response.setCancelByRole(product.getCancelByRole());
+    response.setCancelAt(product.getCancelAt());
     response.setJsonAttributesName(product.getJsonAttributesName());
     response.setTypeProductsName(product.getTypeProductsName());
-
     response.setJsonAttributes(
         parseJson(product.getJsonAttributesRaw(), new TypeReference<List<AttributeRequest>>() {}));
     response.setTypeProducts(
@@ -191,9 +193,6 @@ public class ProductServiceImpl implements ProductService {
             })
             .toList();
     response.setSkus(skus);
-    // response.setReviews(productReviewService.getByProduct(product_id));
-    // response.setAverageRating(productReviewService.getAverage(product_id));
-    //    response.setReviewCount((long) response.getReviews().size());
     return response;
   }
 
@@ -202,7 +201,6 @@ public class ProductServiceImpl implements ProductService {
     if (json == null || json.trim().isEmpty()) {
       return new ArrayList<>();
     }
-
     try {
       return objectMapper.readValue(json, typeReference);
 
@@ -217,19 +215,19 @@ public class ProductServiceImpl implements ProductService {
   public void editproduct(Integer id, CreateProductRequest request, Integer userId, String role) {
     if (id == null || id <= 0) throw new BusinessException(MessageCode.ID_SAN_PHAM_KHONG_HOP_LE);
     productRequestValidator.validate(request);
-    if (ischeckProduct(id)) {
+    if (isCheckProduct(id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
     if (ischeckProductInCampain(id)) {
       throw new BusinessException(MessageCode.PRODUCT_UPDATE_IN_CAMPAIGN);
     }
-    if (ischeckProductStatus(id)) {
+    if (isCheckProductStatus(id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_UPDATE_STATUS);
     }
     Product update = productEntityMapper.toNewProduct(request, userId, role);
     update.setUpdatedAt(LocalDateTime.now());
     update.setUpdatedBy(userId.toString());
-    int rows = productRepository.updateProduct(update, id);
+    int rows = productRepository.updateProduct(update, id, userId);
     if (rows != 1) {
       log.error("Update product failed. productId={}, rows={}", id, rows);
       throw new BusinessException(MessageCode.UPDATE_PRODUCT_FAILED);
@@ -243,30 +241,19 @@ public class ProductServiceImpl implements ProductService {
   }
 
   /* Kiểm tra trạng thái sản phẩm */
-  public boolean ischeckProductStatus(Integer productId) {
+  public boolean isCheckProductStatus(Integer productId) {
     Product existing = productRepository.getProductById(productId);
-
-    if ((ProductStatus.APPROVED).equals(existing.getStatus())) {
-      return true;
+    if (existing == null) {
+      throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
-    return false;
+    return (ProductStatus.APPROVED.equals(existing.getStatus())
+        || ProductStatus.REJECTED.equals(existing.getStatus()));
   }
 
   /* Kiểm tra sự tồn tại của sản phẩm */
-  public boolean ischeckProduct(Integer productId) {
+  public boolean isCheckProduct(Integer productId) {
     Product existing = productRepository.getProductById(productId);
-    if (existing == null || "true".equalsIgnoreCase(existing.getIsDeleted())) {
-      return true;
-    }
-    return false;
-  }
-
-  /* Kiểm tra ID sản phẩm */
-  public boolean ischeckProductId(Integer productId) {
-    if ((productId == null || productId <= 0)) {
-      return true;
-    }
-    return false;
+    return existing == null || productId == null || productId <= 0;
   }
 
   @Override
@@ -278,14 +265,13 @@ public class ProductServiceImpl implements ProductService {
     if (request.getPageSize() == null || request.getPageSize() < 1 || request.getPageSize() > 100)
       throw new BusinessException(MessageCode.PAGE_SIZE_MUST_BE_BETWEEN_1_AND_100);
     List<ProductResponse> product = productRepository.listproduct(request);
-
     for (ProductResponse item : product) {
       item.setJsonAttributes(
           parseJson(item.getJsonAttributesRaw(), new TypeReference<List<AttributeRequest>>() {}));
 
       item.setTypeProducts(
           parseJson(item.getTypeProductsRaw(), new TypeReference<List<TypeProductRequest>>() {}));
-      item.setTotalSolid(0); // TODO  SL Đã bán của sp
+      item.setTotalSolid(getTotalSold(item.getId()));
     }
 
     // Lấy danh sách SKU cho từng sản phẩm
@@ -336,13 +322,11 @@ public class ProductServiceImpl implements ProductService {
   @Override
   // Cập nhật trạng thái sp
   public void approvedProduct(Integer product_id, Integer userId) {
-    if (ischeckProductId(product_id)) {
-      throw new BusinessException(MessageCode.ID_SAN_PHAM_KHONG_HOP_LE);
-    }
-    if (ischeckProduct(product_id)) {
+
+    if (isCheckProduct(product_id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
-    if (ischeckProductStatus(product_id)) {
+    if (isCheckProductStatus(product_id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_IN_APPROVAL);
     }
     int rows = productRepository.approveProduct(product_id, userId.toString());
@@ -351,18 +335,15 @@ public class ProductServiceImpl implements ProductService {
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  /** Thực hiện xử lý nghiệp vụ reject product. */
-  public void rejectProduct(Integer product_id, Integer userId, String reason) {
-    if (ischeckProductId(product_id)) {
-      throw new BusinessException(MessageCode.ID_SAN_PHAM_KHONG_HOP_LE);
-    }
-    if (ischeckProduct(product_id)) {
+  public void rejectProduct(Integer product_id, Integer userId, String reason, String role) {
+
+    if (isCheckProduct(product_id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
-    if (ischeckProductStatus(product_id)) {
+    if (isCheckProductStatus(product_id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_IN_REJECT);
     }
-    int rows = productRepository.rejectProduct(product_id, userId.toString(), reason);
+    int rows = productRepository.rejectProduct(product_id, userId, reason, role);
 
     if (rows != 1) {
       throw new BusinessException(MessageCode.PRODUCT_REJECT_FAILED);
@@ -372,23 +353,17 @@ public class ProductServiceImpl implements ProductService {
   @Override
   @Transactional(rollbackFor = Exception.class)
   /* Xóa sản phẩm */
-  public void deleteProduct(Integer product_id) {
-    if (ischeckProductId(product_id)) {
-      throw new BusinessException(MessageCode.ID_SAN_PHAM_KHONG_HOP_LE);
-    }
-    Product existing = productRepository.getProductById(product_id);
-    if (ischeckProduct(product_id)) {
+  public void deleteProduct(Integer product_id, Integer userId) {
+    if (isCheckProduct(product_id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
-    if (!(ProductStatus.PENDING).equals(existing.getStatus())
-        && !(ProductStatus.REJECTED).equals(existing.getStatus())) {
-      throw new BusinessException(
-          MessageCode.CHI_DUOC_XOA_SAN_PHAM_DANG_CHO_DUYET_HOAC_DA_BI_TU_CHOI);
+    if (isCheckProductStatus(product_id)) {
+      throw new BusinessException(MessageCode.CHI_DUOC_XOA_SAN_PHAM_DANG_CHO_DUYET);
     }
     if (ischeckProductInCampain(product_id)) {
       throw new BusinessException(MessageCode.KHONG_THE_XOA_SAN_PHAM_DANG_THAM_GIA_CAMPAGIN);
     }
-    int rows = productRepository.deleteproduct(product_id);
+    int rows = productRepository.deleteproduct(product_id, userId);
     if (rows != 1) {
       log.warn(
           "Delete product rejected: not found/already deleted. productId={}, rows={}",
@@ -456,6 +431,7 @@ public class ProductServiceImpl implements ProductService {
   }
 
   public int getTotalSold(Integer productId) {
-    return productRepository.getotalSold(productId);
+    Integer totalSold = productRepository.getTotalSold(productId);
+    return totalSold != null ? totalSold : 0;
   }
 }

@@ -44,7 +44,7 @@ public class ProductRequestValidator {
         throw new BusinessException(MessageCode.GIA_SKU_PHAI_LON_HON_0);
       if (sku.getStock() == null || sku.getStock() < 0)
         throw new BusinessException(MessageCode.TON_KHO_SKU_PHAI_0);
-      totalSkuStock = request.getSkus().stream().mapToLong(SkuRequest::getStock).sum();
+      totalSkuStock += sku.getStock();
       if (sku.getImage_url() == null || sku.getImage_url().isBlank())
         throw new BusinessException(MessageCode.ANH_SKU_KHONG_DUOC_DE_TRONG);
       validateDimension(sku.getWeight_gram(), "khối lượng", sku.getSku_code());

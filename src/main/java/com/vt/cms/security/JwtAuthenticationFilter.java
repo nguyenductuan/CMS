@@ -79,6 +79,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   }
 
   private boolean hasPermission(String path, String method, String role) {
+    if (path.matches("/v1/product/approve/\\d+") && "PUT".equalsIgnoreCase(method)) {
+      return "ADMIN".equals(role);
+    }
+    if (path.matches("/v1/product/reject/\\d+") && "PUT".equalsIgnoreCase(method)) {
+      return "ADMIN".equals(role);
+    }
+    if (path.matches("/v1/product/deleteProduct/\\d+") && "DELETE".equalsIgnoreCase(method)) {
+      return "ADMIN".equals(role) || "SELLER".equals(role);
+    }
+    if (path.matches("/v1/product/editProduct/\\d+") && "PUT".equalsIgnoreCase(method)) {
+      return "ADMIN".equals(role) || "SELLER".equals(role);
+    }
+    if (path.matches("/v1/product/detail/\\d+") && "GET".equalsIgnoreCase(method)) {
+      return "ADMIN".equals(role) || "SELLER".equals(role);
+    }
     if ("/v1/product/addProduct".equals(path) && "POST".equalsIgnoreCase(method)) {
       return "ADMIN".equals(role) || "SELLER".equals(role);
     }

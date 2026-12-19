@@ -49,7 +49,8 @@ public class ProductController {
   public ResponseEntity<APIRessponse> rejectProduct(
       @PathVariable Integer product_id, HttpServletRequest request, String reason) {
     Integer userId = (Integer) request.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
-    productService.rejectProduct(product_id, userId, reason);
+    String role = (String) request.getAttribute(JwtAuthenticationFilter.ROLE_ATTRIBUTE);
+    productService.rejectProduct(product_id, userId, reason, role);
     return ResponseEntity.ok(new APIRessponse(200, "Từ chối sản phẩm thành công"));
   }
 
@@ -73,9 +74,11 @@ public class ProductController {
 
   // Xóa sản phẩm
   @DeleteMapping("deleteProduct/{product_id}")
-  public ResponseEntity<APIRessponse> deleteProduct(@PathVariable Integer product_id) {
+  public ResponseEntity<APIRessponse> deleteProduct(
+      @PathVariable Integer product_id, HttpServletRequest request) {
     log.info("Request delete product. productId={}", product_id);
-    productService.deleteProduct(product_id);
+    Integer userId = (Integer) request.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
+    productService.deleteProduct(product_id, userId);
     return ResponseEntity.ok(new APIRessponse(200, "Xóa sản phẩm thành công"));
   }
 

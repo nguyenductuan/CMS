@@ -11,7 +11,7 @@ import org.apache.ibatis.annotations.Param;
 @Mapper
 public interface ProductRepository {
 
-  int getotalSold(Integer productId);
+  Integer getTotalSold(@Param("productId") Integer productId);
 
   ProductResponse detailProduct(@Param("productId") Integer productId);
 
@@ -21,7 +21,8 @@ public interface ProductRepository {
 
   int insertProduct(Product product);
 
-  int updateProduct(@Param("product") Product product, @Param("id") Integer id);
+  int updateProduct(
+      @Param("product") Product product, @Param("id") Integer id, @Param("userId") Integer userId);
 
   Product getProductById(@Param("id") Integer id);
 
@@ -29,11 +30,12 @@ public interface ProductRepository {
 
   int rejectProduct(
       @Param("id") Integer id,
-      @Param("cancel_by") String cancel_by,
-      @Param("reason") String reason);
+      @Param("cancel_by") Integer userId,
+      @Param("reason") String reason,
+      @Param("role") String role);
 
   //  /** Xóa deleteproduct. Các tham số và giá trị trả về được mô tả bởi chữ ký phương thức. */
-  int deleteproduct(@Param("productId") Integer productId);
+  int deleteproduct(@Param("productId") Integer productId, @Param("userId") Integer userId);
 
   /** Lấy danh sách listproduct. Các tham số và giá trị trả về được mô tả bởi chữ ký phương thức. */
   List<Product> listproduct(Integer productIds);
