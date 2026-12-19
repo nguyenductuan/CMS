@@ -1,7 +1,7 @@
 package com.vt.cms.order.application.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
-import com.vt.cms.campain.domain.enums.CampainStatus;
+import com.vt.cms.product.domain.enums.SkuStatus;
 import java.math.BigDecimal;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -28,5 +28,5 @@ public class ProductSkuDTO {
   private String heightCm;
   private String imageSkuUrl;
   private String imageProductUrl;
-  private CampainStatus status;
+  private SkuStatus status;
 }

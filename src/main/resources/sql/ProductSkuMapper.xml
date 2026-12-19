@@ -33,10 +33,10 @@
             keyProperty="id">
         INSERT INTO product_sku (product_id, height_cm, length_cm, width_cm, weight_gram,
                                  type_product, stock, status, sku_code, price, image_url,
-                                 attribute, created_by, is_deleted, created_at)
+                                 attribute, created_by, created_at)
         VALUES (#{product_id}, #{height_cm}, #{length_cm}, #{width_cm}, #{weight_gram},
                 #{type_product}, #{stock}, #{status}, #{sku_code}, #{price}, #{image_url},
-                #{attribute}, #{created_by}, #{is_deleted}, #{created_at})
+                #{attribute}, #{created_by}, #{created_at})
     </insert>
 
     <select id="findByProductId"

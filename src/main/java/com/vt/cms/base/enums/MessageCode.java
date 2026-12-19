@@ -11,17 +11,23 @@ public enum MessageCode {
   PAGE_NO_MUST_BE_GREATER_THAN_OR_EQUAL_TO_0("E007", "pageNo phải >= 0"),
   PAGE_SIZE_MUST_BE_BETWEEN_1_AND_100("E008", "pageSize phải nằm trong khoảng 1..100"),
   PAGE_NOT_FOUND("E009", "Thông tin phân trang không đợc để trống"),
-
+  PRODUCT_NOT_IN_CREATED("PRODUCT_01", "Trạng thái tạo sản phẩm không hợp lệ"),
   // Chiến dịch
   CAMPAIN_DELETE_FAILED("E010", "Xo chiến dịch không thành công"),
   TIME_INVALID("E11", "Thời gian không hợp lệ"),
   CAMPAIGN_INACTIVE("E12", "Chiến dịch bị xóa hoặc hết thời gian"),
-  SKU_OUT_OF_STOCK("E13", "SKuID hết hàng"),
+  // Stock
+  STOCK_INVALID("STOCK_001", "Số lượng tồn kho không hợp lệ"),
+  STOCK_NOT_ENOUGH("STOCK_002", "Số lượng sản phẩm trong kho không đủ"),
+  STOCK_INSUFFICIENT(" STOCK_003", "Số lượng tồn kho không đủ"),
+  SKU_OUT_OF_STOCK("STOCK_004", "SKuID hết hàng"),
+  TON_KHO_SKU_PHAI_0("STOCK_005", "Tồn kho SKU phải >= 0"),
+  SKU_NOT_IN_CREATED("SKU_001", "Trạng thái SKU không hợp lệ"),
+
   INSUFFICIENT_STOCK("E14", "Không đủ hàng"),
   ENTITY_NOT_FOUND("E15", "Khoong tìm thấy dữ liệu"),
   INVALID_TOTAL_AMOUNT("E16", "Số tiền không hợp lệ"),
   ORDER_ALREADY_CANCELLED("E17", "Đơn hàng đã bị hủy"),
-
   TOTAL_AMOUNT_MISMATCH("E18", "Tổng tiền không khớp với tổng tiền đơn hàng"),
   STATUS_PARTNER_INVALID("E19", "The status partner is not valid."),
   SHIPPING_NOT_FOUND("SHIPPING_NOT_FOUND", "Phương thức vận chuyển không tồn tại"),
@@ -35,9 +41,7 @@ public enum MessageCode {
   PRICE_NOT_FOUND_SKU(
       "PRICE_NOT_FOUND_SKU",
       "Giá sản phẩm không tồn tạisản phẩm không tồn tạisản phẩm không tồn tại"),
-  STOCK_NOT_ENOUGH("STOCK_NOT_ENOUGH", "Số lượng sản phẩm trong kho không đủ"),
-  STOCK_INVALID("STOCK_INVALID", "Số lượng tồn kho không hợp lệ"),
-  STOCK_INSUFFICIENT(" STOCK_INSUFFICIENT", "Số lượng tồn kho không đủ"),
+
   INVALID_QUANTITY("INVALID_QUANTITY", "Số lượng sản phẩm không hợp lệ"),
   CAMPAIN_STATUS_INVALID("CAMPAIN_STATUS_INVALID", "Trạng thái campain không hợp lệ"),
   PRODUCT_SKU_NOT_FOUND("PRODUCT_SKU_NOT_FOUND", "SKU sản phẩm không tồn tại"),
@@ -173,7 +177,7 @@ public enum MessageCode {
       "THONG_TIN_SKU_KHONG_DUOC_DE_TRONG", "Thông tin SKU không được để trống"),
   MA_SKU_BI_TRUNG_TRONG_REQUEST("MA_SKU_BI_TRUNG_TRONG_REQUEST", "Mã SKU bị trùng trong request: "),
   GIA_SKU_PHAI_LON_HON_0("GIA_SKU_PHAI_LON_HON_0", "Giá SKU phải lớn hơn 0: "),
-  TON_KHO_SKU_PHAI_0("TON_KHO_SKU_PHAI_0", "Tồn kho SKU phải >= 0: "),
+
   ANH_SKU_KHONG_DUOC_DE_TRONG("ANH_SKU_KHONG_DUOC_DE_TRONG", "Ảnh SKU không được để trống: "),
   THIEU("THIEU", "Thiếu "),
   DU_LIEU_SAN_PHAM_KHONG_THE_CHUYEN_DOI_SANG_JSON(

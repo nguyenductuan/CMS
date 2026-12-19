@@ -29,6 +29,7 @@ import com.vt.cms.order.domain.enums.CancelSource;
 import com.vt.cms.order.domain.enums.OrderStatus;
 import com.vt.cms.order.domain.repository.OrderRepository;
 import com.vt.cms.product.domain.entity.Product_Sku;
+import com.vt.cms.product.domain.enums.SkuStatus;
 import com.vt.cms.product.domain.repository.ProductSkuRepository;
 import jakarta.transaction.Transactional;
 import java.time.LocalDateTime;
@@ -180,7 +181,7 @@ public class CampainServiceImpl implements CampainService {
 
   private void validateSkuStatus(Product_Sku sku, Integer campaignId) {
 
-    if (CampainStatus.ACTIVE != (sku.getStatus())) {
+    if (SkuStatus.ACTIVE != (sku.getStatus())) {
       log.warn(
           "Inactive SKU rejected. campaignId={}, skuId={}, status={}",
           campaignId,

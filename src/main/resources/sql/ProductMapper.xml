@@ -315,7 +315,7 @@
             AND LOWER(p.name) LIKE CONCAT('%', LOWER(#{keyword}), '%')
         </if>
     </select>
-    <insert id="insertproduct" parameterType="com.vt.cms.product.domain.entity.Product"
+    <insert id="insertProduct" parameterType="com.vt.cms.product.domain.entity.Product"
             useGeneratedKeys="true"
             keyProperty="id">
         INSERT INTO products (name,
@@ -330,7 +330,7 @@
                               json_attributes_name,
                               type_products,
                               type_products_name,
-                              is_deleted, create_by_role)
+                              create_by_role)
         VALUES (#{name},
                 #{stock},
                 #{description},
@@ -343,7 +343,7 @@
                 #{jsonAttributesName},
                 #{typeProducts},
                 #{typeProductsName},
-                #{isDeleted}, #{createdByRole})
+                #{createdByRole})
     </insert>
 
     <update id="approveProduct">

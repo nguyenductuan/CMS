@@ -1,6 +1,7 @@
 package com.vt.cms.product.application.dto.req;
 
 import com.vt.cms.product.application.dto.product.*;
+import com.vt.cms.product.domain.enums.ProductStatus;
 import jakarta.validation.constraints.NotBlank;
 import java.util.List;
 import lombok.Data;
@@ -19,5 +20,5 @@ public class CreateProductRequest {
   private List<TypeProductRequest> type_products;
   private String type_products_name;
   private List<SkuRequest> skus;
-  private String status;
+  private ProductStatus status;
 }

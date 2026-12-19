@@ -1,5 +1,6 @@
 package com.vt.cms.product.domain.entity;
 
+import com.vt.cms.product.domain.enums.ProductStatus;
 import java.time.LocalDateTime;
 import lombok.Data;
 
@@ -17,7 +18,7 @@ public class Product {
   private String jsonAttributes; // VD: [{"name":"Xanh than"},{"name":"Retro bụi"}]
   private String jsonMedias;
   private Integer stock;
-  private String status;
+  private ProductStatus status;
   private String jsonAttributesName; // thuộc tính thứ nhất của sp VD: Màu
   private String typeProductsName; // thuộc tính thứ 2 của sản phẩm. VD: Kích thươc
   private String typeProducts; // VD: [{"name":"M"},{"name":"L"}]

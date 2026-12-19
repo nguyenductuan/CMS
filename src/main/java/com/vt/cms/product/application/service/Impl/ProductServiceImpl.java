@@ -22,9 +22,9 @@ import com.vt.cms.product.application.validation.ProductRequestValidator;
 import com.vt.cms.product.domain.entity.Product;
 import com.vt.cms.product.domain.entity.ProductDetail;
 import com.vt.cms.product.domain.entity.Product_Sku;
+import com.vt.cms.product.domain.enums.ProductStatus;
 import com.vt.cms.product.domain.repository.ProductRepository;
 import com.vt.cms.product.domain.repository.ProductSkuRepository;
-// import com.vt.cms.service.ProductReviewService;
 import java.time.LocalDateTime;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
@@ -53,7 +53,7 @@ public class ProductServiceImpl implements ProductService {
         request.getName(),
         request.getSkus().size());
     Product product = productEntityMapper.toNewProduct(request, userId, role);
-    int rows = productRepository.insertproduct(product);
+    int rows = productRepository.insertProduct(product);
     if (rows != 1 || product.getId() == null) {
       log.error(
           "Insert product failed. name={}, rows={}, generatedId={}",
@@ -70,7 +70,7 @@ public class ProductServiceImpl implements ProductService {
   }
 
   /** Thực hiện xử lý nghiệp vụ merge skus */
-  private void mergeSkus(Integer productId, List<SkuRequest> requests) {
+  private void mergeSkus(Integer productId, List<SkuRequest> requests, Integer userId) {
     Map<String, Product_Sku> existingByCode = new HashMap<>();
     for (Product_Sku existingSku : productSkuRepository.findByProductId(productId)) {
       if (existingSku.getSku_code() != null)
@@ -79,7 +79,7 @@ public class ProductServiceImpl implements ProductService {
     for (SkuRequest request : requests) {
       Product_Sku existingSku = existingByCode.get(request.getSku_code().trim());
       if (existingSku == null) {
-        saveSkus(productId, List.of(request), 1);
+        saveSkus(productId, List.of(request), userId);
         continue;
       }
       Product_Sku sku = mapSkuFields(productId, request);
@@ -119,7 +119,6 @@ public class ProductServiceImpl implements ProductService {
     for (SkuRequest request : requests) {
       Product_Sku sku = mapSkuFields(productId, request);
       sku.setCreated_by(userId.toString());
-      sku.setIs_deleted("false");
       sku.setCreated_at(LocalDateTime.now());
       int rows = productSkuRepository.inserproductsku(sku);
       if (rows != 1) {
@@ -236,7 +235,7 @@ public class ProductServiceImpl implements ProductService {
       throw new BusinessException(MessageCode.UPDATE_PRODUCT_FAILED);
     }
     // Merge SKU theo sku_code để không vô tình xóa SKU đang được campaign tham chiếu.
-    mergeSkus(id, request.getSkus());
+    mergeSkus(id, request.getSkus(), userId);
     log.info(
         "Update product completed. productId={}, requestedSkuCount={}",
         id,
@@ -246,7 +245,8 @@ public class ProductServiceImpl implements ProductService {
   /* Kiểm tra trạng thái sản phẩm */
   public boolean ischeckProductStatus(Integer productId) {
     Product existing = productRepository.getProductById(productId);
-    if ("APPROVAL".equalsIgnoreCase(existing.getStatus())) {
+
+    if ((ProductStatus.APPROVED).equals(existing.getStatus())) {
       return true;
     }
     return false;
@@ -380,8 +380,8 @@ public class ProductServiceImpl implements ProductService {
     if (ischeckProduct(product_id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
-    if (!"PENDING_APPROVAL".equalsIgnoreCase(existing.getStatus())
-        && !"REJECTED".equalsIgnoreCase(existing.getStatus())) {
+    if (!(ProductStatus.PENDING).equals(existing.getStatus())
+        && !(ProductStatus.REJECTED).equals(existing.getStatus())) {
       throw new BusinessException(
           MessageCode.CHI_DUOC_XOA_SAN_PHAM_DANG_CHO_DUYET_HOAC_DA_BI_TU_CHOI);
     }

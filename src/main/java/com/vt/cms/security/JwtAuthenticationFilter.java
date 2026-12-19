@@ -79,7 +79,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   }
 
   private boolean hasPermission(String path, String method, String role) {
-    if ("/v1/product/addproduct".equals(path) && "POST".equalsIgnoreCase(method)) {
+    if ("/v1/product/addProduct".equals(path) && "POST".equalsIgnoreCase(method)) {
       return "ADMIN".equals(role) || "SELLER".equals(role);
     }
     return true;

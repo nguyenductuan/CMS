@@ -1,6 +1,6 @@
 package com.vt.cms.product.application.dto.product;
 
-import com.vt.cms.campain.domain.enums.CampainStatus;
+import com.vt.cms.product.domain.enums.SkuStatus;
 import java.math.BigDecimal;
 import lombok.Data;
 
@@ -16,7 +16,7 @@ public class SkuRequest {
   private String length_cm;
   private String width_cm;
   private String height_cm;
-  private CampainStatus status;
+  private SkuStatus status;
   private String attrIndex;
   private Integer typeProductIndex;
 }

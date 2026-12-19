@@ -19,7 +19,7 @@ public interface ProductRepository {
 
   long countproduct(Pagerequest request);
 
-  int insertproduct(Product product);
+  int insertProduct(Product product);
 
   int updateProduct(@Param("product") Product product, @Param("id") Integer id);
 

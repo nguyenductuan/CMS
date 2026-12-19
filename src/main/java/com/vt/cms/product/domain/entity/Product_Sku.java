@@ -1,6 +1,6 @@
 package com.vt.cms.product.domain.entity;
 
-import com.vt.cms.campain.domain.enums.CampainStatus;
+import com.vt.cms.product.domain.enums.SkuStatus;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import lombok.Data;
@@ -25,5 +25,5 @@ public class Product_Sku {
   private BigDecimal price;
   private String image_url;
   private String sku_code;
-  private CampainStatus status;
+  private SkuStatus status;
 }
