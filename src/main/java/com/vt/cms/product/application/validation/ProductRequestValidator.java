@@ -19,11 +19,13 @@ public class ProductRequestValidator {
       throw new BusinessException(MessageCode.THONG_TIN_SAN_PHAM_KHONG_DUOC_DE_TRONG);
     if (request.getName() == null || request.getName().isBlank())
       throw new BusinessException(MessageCode.TEN_SAN_PHAM_KHONG_DUOC_DE_TRONG);
+    if (request.getName().length() > 255)
+      throw new BusinessException(MessageCode.PRODUCT_MAX_LENGTH);
     if (request.getSkus() == null || request.getSkus().isEmpty())
       throw new BusinessException(MessageCode.SAN_PHAM_PHAI_CO_IT_NHAT_MOT_SKU);
     if (request.getStatus() != ProductStatus.PENDING)
       throw new BusinessException(MessageCode.PRODUCT_NOT_IN_CREATED);
-    int totalSkuStock = 0;
+    long totalSkuStock = 0;
     Set<String> codes = new HashSet<>();
     for (SkuRequest sku : request.getSkus()) {
       if (sku == null) throw new BusinessException(MessageCode.THONG_TIN_SKU_KHONG_DUOC_DE_TRONG);
@@ -42,7 +44,7 @@ public class ProductRequestValidator {
         throw new BusinessException(MessageCode.GIA_SKU_PHAI_LON_HON_0);
       if (sku.getStock() == null || sku.getStock() < 0)
         throw new BusinessException(MessageCode.TON_KHO_SKU_PHAI_0);
-      totalSkuStock += sku.getStock();
+      totalSkuStock = request.getSkus().stream().mapToLong(SkuRequest::getStock).sum();
       if (sku.getImage_url() == null || sku.getImage_url().isBlank())
         throw new BusinessException(MessageCode.ANH_SKU_KHONG_DUOC_DE_TRONG);
       validateDimension(sku.getWeight_gram(), "khối lượng", sku.getSku_code());
@@ -50,6 +52,7 @@ public class ProductRequestValidator {
       validateDimension(sku.getWidth_cm(), "chiều rộng", sku.getSku_code());
       validateDimension(sku.getHeight_cm(), "chiều cao", sku.getSku_code());
     }
+
     if (request.getStock() == null || request.getStock() != totalSkuStock)
       throw new BusinessException(MessageCode.STOCK_INVALID);
   }

@@ -84,7 +84,7 @@ public class ProductServiceImpl implements ProductService {
       }
       Product_Sku sku = mapSkuFields(productId, request);
       sku.setUpdated_at(LocalDateTime.now());
-      sku.setUpdated_by("SYSTEM");
+      sku.setUpdated_by(userId);
       int rows = productSkuRepository.updateByProductIdAndSkuCode(sku);
       if (rows != 1) {
         log.error(
