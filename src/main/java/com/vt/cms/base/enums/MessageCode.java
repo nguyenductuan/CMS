@@ -8,6 +8,7 @@ public enum MessageCode {
   PRODUCT_REJECT_FAILED("E005", "Từ chối sản phẩm thất bại"),
   PRODUCT_NOT_IN_REJECT("E006", "Trạng thái sản phẩm không được từ chối"),
   PRODUCT_MAX_LENGTH("Product_007", "Tên sản phẩm không được quá 255 ký tự"),
+  PRODUCT_FORBIDDEN("PRODUCT_002", "Bạn không có quyền thao tác sản phẩm này"),
   // Phân trang
   PAGE_NO_MUST_BE_GREATER_THAN_OR_EQUAL_TO_0("E007", "pageNo phải >= 0"),
   PAGE_SIZE_MUST_BE_BETWEEN_1_AND_100("E008", "pageSize phải nằm trong khoảng 1..100"),

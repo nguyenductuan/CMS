@@ -12,7 +12,7 @@ public class Product_Sku {
   private String created_by;
   private String is_deleted;
   private LocalDateTime updated_at;
-  private Integer updated_by;
+  private String updated_by;
   private String attribute;
   private String AttrIndex;
   private String height_cm;

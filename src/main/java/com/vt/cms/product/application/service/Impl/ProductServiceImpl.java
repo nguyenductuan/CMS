@@ -9,6 +9,7 @@ import com.vt.cms.base.request.PageInfo;
 import com.vt.cms.base.request.Pagerequest;
 import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.base.response.PagingResponse;
+import com.vt.cms.campain.domain.repository.CampainProductRepository;
 import com.vt.cms.product.application.dto.product.AttributeRequest;
 import com.vt.cms.product.application.dto.product.SkuRequest;
 import com.vt.cms.product.application.dto.product.TypeProductRequest;
@@ -44,6 +45,7 @@ public class ProductServiceImpl implements ProductService {
   private final ProductSkuRepository productSkuRepository;
   private final ProductRequestValidator productRequestValidator;
   private final ProductEntityMapper productEntityMapper;
+  private final CampainProductRepository campainProductRepository;
 
   @Override
   @Transactional(rollbackFor = Exception.class)
@@ -86,7 +88,7 @@ public class ProductServiceImpl implements ProductService {
       }
       Product_Sku sku = mapSkuFields(productId, request);
       sku.setUpdated_at(LocalDateTime.now());
-      sku.setUpdated_by(userId);
+      sku.setUpdated_by(userId.toString());
       int rows = productSkuRepository.updateByProductIdAndSkuCode(sku);
       if (rows != 1) {
         log.error(
@@ -96,6 +98,20 @@ public class ProductServiceImpl implements ProductService {
             rows);
         throw new BusinessException(MessageCode.SKU_KHONG_HOP_LE);
       }
+    }
+  }
+
+  // Kiểm tra quyền sở hữu sp của chính mình
+  public void assertProductOwnership(Integer productId, String role, Integer userId) {
+    Product product = productRepository.getProductById(productId);
+    if (product == null) {
+      throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
+    }
+    // Chỉ SELLER chỉ có thể thao tác đôi với sản phẩm chính mình
+    if (!"SELLER".equals(role)
+        || product.getCreatedBy() == null
+        || product.getCreatedBy().trim().equals(String.valueOf(userId))) {
+      throw new BusinessException(MessageCode.PRODUCT_FORBIDDEN);
     }
   }
 
@@ -154,7 +170,6 @@ public class ProductServiceImpl implements ProductService {
   /** Thực hiện xử lý nghiệp vụ detail */
   public ProductResponse detail(Integer product_id) {
     ProductResponse product = productRepository.detailProduct(product_id);
-    System.out.println("product" + product);
     if (product == null) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
@@ -243,6 +258,8 @@ public class ProductServiceImpl implements ProductService {
     if (isCheckProductStatus(id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_UPDATE_STATUS);
     }
+    // Kiểm tra sản phẩm có phải của chính mình không
+    assertProductOwnership(id, role, userId);
     Product update = productEntityMapper.toUpdateProduct(request, userId, role);
     update.setUpdatedAt(LocalDateTime.now());
     update.setUpdatedBy(userId.toString());
@@ -371,7 +388,7 @@ public class ProductServiceImpl implements ProductService {
   @Override
   @Transactional(rollbackFor = Exception.class)
   /* Xóa sản phẩm */
-  public void deleteProduct(Integer product_id, Integer userId) {
+  public void deleteProduct(Integer product_id, String role, Integer userId) {
     if (isCheckProduct(product_id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
@@ -381,6 +398,8 @@ public class ProductServiceImpl implements ProductService {
     if (ischeckProductInCampain(product_id)) {
       throw new BusinessException(MessageCode.KHONG_THE_XOA_SAN_PHAM_DANG_THAM_GIA_CAMPAGIN);
     }
+    // Kiểm tra xem sản phẩm có phải của chính mình tạo không
+    assertProductOwnership(product_id, role, userId);
     int rows = productRepository.deleteproduct(product_id, userId);
     if (rows != 1) {
       log.warn(
@@ -394,9 +413,9 @@ public class ProductServiceImpl implements ProductService {
   }
 
   public boolean ischeckProductInCampain(Integer productId) {
-    //        if (campainProductRepository.existsAssociationByProductId(product_id)) {
-    //          return true;
-    //        }
+    if (campainProductRepository.existsAssociationByProductId(productId)) {
+      return true;
+    }
     return false;
   }
 

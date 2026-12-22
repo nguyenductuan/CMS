@@ -78,7 +78,8 @@ public class ProductController {
       @PathVariable Integer product_id, HttpServletRequest request) {
     log.info("Request delete product. productId={}", product_id);
     Integer userId = (Integer) request.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
-    productService.deleteProduct(product_id, userId);
+    String role = (String) request.getAttribute(JwtAuthenticationFilter.ROLE_ATTRIBUTE);
+    productService.deleteProduct(product_id, role, userId);
     return ResponseEntity.ok(new APIRessponse(200, "Xóa sản phẩm thành công"));
   }
 

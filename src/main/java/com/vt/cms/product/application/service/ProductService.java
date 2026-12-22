@@ -29,7 +29,7 @@ public interface ProductService {
   void rejectProduct(Integer product_id, Integer userId, String reason, String role);
 
   /** Xóa deleteproduct. Tham số và kết quả tuân theo chữ ký phương thức. */
-  void deleteProduct(Integer product_id, Integer userId);
+  void deleteProduct(Integer product_id, String role, Integer userId);
 
   /** Thực hiện product_detail. Tham số và kết quả tuân theo chữ ký phương thức. */
   ProductDetailResponse product_detail(Integer product_id, Integer campaign_id);
