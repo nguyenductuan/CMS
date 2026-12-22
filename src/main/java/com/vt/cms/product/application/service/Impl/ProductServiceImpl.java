@@ -110,7 +110,7 @@ public class ProductServiceImpl implements ProductService {
     // Chỉ SELLER chỉ có thể thao tác đôi với sản phẩm chính mình
     if (!"SELLER".equals(role)
         || product.getCreatedBy() == null
-        || product.getCreatedBy().trim().equals(String.valueOf(userId))) {
+        || !product.getCreatedBy().trim().equals(String.valueOf(userId))) {
       throw new BusinessException(MessageCode.PRODUCT_FORBIDDEN);
     }
   }
