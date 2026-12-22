@@ -252,6 +252,7 @@
             type_products        = #{product.typeProducts},
             type_products_name   = #{product.typeProductsName},
             updated_at           = #{product.updatedAt},
+            stock                = #{product.stock},
             updated_by           = #{userId}
         WHERE id = #{id}
           AND is_deleted = 0
@@ -355,12 +356,12 @@
         SET status        = 'APPROVED',
             updated_at    = NOW(),
             approved_time = NOW(),
-            updated_by    = #{user_id}
+            updated_by    = #{user_id},
+            approve_by    = #{user_id}
         WHERE id = #{product_id}
           AND is_deleted = 0
           AND status = 'PENDING'
     </update>
-
 
     <update id="rejectProduct">
         UPDATE products

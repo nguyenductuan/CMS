@@ -224,7 +224,7 @@ public class ProductServiceImpl implements ProductService {
     if (isCheckProductStatus(id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_UPDATE_STATUS);
     }
-    Product update = productEntityMapper.toNewProduct(request, userId, role);
+    Product update = productEntityMapper.toUpdateProduct(request, userId, role);
     update.setUpdatedAt(LocalDateTime.now());
     update.setUpdatedBy(userId.toString());
     int rows = productRepository.updateProduct(update, id, userId);
@@ -268,12 +268,11 @@ public class ProductServiceImpl implements ProductService {
     for (ProductResponse item : product) {
       item.setJsonAttributes(
           parseJson(item.getJsonAttributesRaw(), new TypeReference<List<AttributeRequest>>() {}));
-
       item.setTypeProducts(
           parseJson(item.getTypeProductsRaw(), new TypeReference<List<TypeProductRequest>>() {}));
-      item.setTotalSolid(getTotalSold(item.getId()));
+      item.setTotalSolid(
+          getTotalSold(item.getId())); // TODO: lỗi N+1 query nếu có n sp thì gọi n lần
     }
-
     // Lấy danh sách SKU cho từng sản phẩm
     for (ProductResponse item : product) {
       List<Product_Sku> productSkus = productSkuRepository.findByProductId(item.getId());

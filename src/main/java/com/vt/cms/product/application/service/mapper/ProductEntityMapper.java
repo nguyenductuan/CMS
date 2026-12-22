@@ -38,6 +38,22 @@ public class ProductEntityMapper {
     return product;
   }
 
+  public Product toUpdateProduct(CreateProductRequest request, Integer userId, String role) {
+    Product product = new Product();
+    product.setName(request.getName().trim());
+    product.setDescription(request.getDescription());
+    product.setStatus(request.getStatus());
+    product.setCreatedByRole(role);
+    product.setTypeProducts(toJson(request.getType_products()));
+    product.setJsonAttributes(toJson(request.getAttributes()));
+    product.setJsonMedias(toJson(request.getMedias()));
+    product.setStock(request.getStock());
+    product.setJsonImages(toJson(request.getImages()));
+    product.setJsonAttributesName(request.getAttributes_name());
+    product.setTypeProductsName(request.getType_products_name());
+    return product;
+  }
+
   private String toJson(Object value) {
     try {
       return objectMapper.writeValueAsString(value == null ? List.of() : value);
