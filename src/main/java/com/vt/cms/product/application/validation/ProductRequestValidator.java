@@ -28,6 +28,8 @@ public class ProductRequestValidator {
     long totalSkuStock = 0;
     Set<String> codes = new HashSet<>();
     for (SkuRequest sku : request.getSkus()) {
+      // TODO: Nó chưa truy vấn DB để kiểm tra mã SKU đã tồn tại ở sản phẩm khác hay chưa mới chỉ
+      // check trong danh sách gửi lên
       if (sku == null) throw new BusinessException(MessageCode.THONG_TIN_SKU_KHONG_DUOC_DE_TRONG);
       if (sku.getSku_code() == null || sku.getSku_code().isBlank()) {
         sku.setSku_code(
@@ -47,23 +49,23 @@ public class ProductRequestValidator {
       totalSkuStock += sku.getStock();
       if (sku.getImage_url() == null || sku.getImage_url().isBlank())
         throw new BusinessException(MessageCode.ANH_SKU_KHONG_DUOC_DE_TRONG);
-      validateDimension(sku.getWeight_gram(), "khối lượng", sku.getSku_code());
-      validateDimension(sku.getLength_cm(), "chiều dài", sku.getSku_code());
-      validateDimension(sku.getWidth_cm(), "chiều rộng", sku.getSku_code());
-      validateDimension(sku.getHeight_cm(), "chiều cao", sku.getSku_code());
+      validateDimension(sku.getWeight_gram());
+      validateDimension(sku.getLength_cm());
+      validateDimension(sku.getWidth_cm());
+      validateDimension(sku.getHeight_cm());
     }
 
     if (request.getStock() == null || request.getStock() != totalSkuStock)
       throw new BusinessException(MessageCode.STOCK_INVALID);
   }
 
-  private void validateDimension(String value, String label, String skuCode) {
+  private void validateDimension(String value) {
     if (value == null || value.isBlank()) throw new BusinessException(MessageCode.THIEU);
     try {
-      if (new BigDecimal(value).compareTo(BigDecimal.ZERO) < 0)
-        throw new BusinessException(MessageCode.TON_KHO_SKU_PHAI_0);
+      if (new BigDecimal(value).compareTo(BigDecimal.ZERO) <= 0)
+        throw new BusinessException(MessageCode.SKU_INFO);
     } catch (NumberFormatException ex) {
-      throw new BusinessException(MessageCode.TON_KHO_SKU_PHAI_0, ex);
+      throw new BusinessException(MessageCode.SKU_INFO, ex);
     }
   }
 }

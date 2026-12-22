@@ -24,7 +24,8 @@ public enum MessageCode {
   SKU_OUT_OF_STOCK("STOCK_004", "SKuID hết hàng"),
   TON_KHO_SKU_PHAI_0("STOCK_005", "Tồn kho SKU phải >= 0"),
   SKU_NOT_IN_CREATED("SKU_001", "Trạng thái SKU không hợp lệ"),
-
+  SKU_INFO("SKU007", "Thông tin SKU >0"),
+  MA_SKU_DA_TON_TAI("MA_SKU_DA_TON_TAI", "Mã SKU đã tồn tại trong hệ thống"),
   INSUFFICIENT_STOCK("E14", "Không đủ hàng"),
   ENTITY_NOT_FOUND("E15", "Khoong tìm thấy dữ liệu"),
   INVALID_TOTAL_AMOUNT("E16", "Số tiền không hợp lệ"),

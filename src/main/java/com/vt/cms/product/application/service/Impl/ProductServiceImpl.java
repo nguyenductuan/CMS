@@ -29,6 +29,8 @@ import java.time.LocalDateTime;
 import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -119,14 +121,31 @@ public class ProductServiceImpl implements ProductService {
       Product_Sku sku = mapSkuFields(productId, request);
       sku.setCreated_by(userId.toString());
       sku.setCreated_at(LocalDateTime.now());
-      int rows = productSkuRepository.inserproductsku(sku);
-      if (rows != 1) {
+      try {
+        int rows = productSkuRepository.inserproductsku(sku);
+
+        if (rows != 1) {
+          log.error(
+              "Insert SKU failed. productId={}, skuCode={}, rows={}",
+              productId,
+              sku.getSku_code(),
+              rows);
+          throw new BusinessException(MessageCode.SKU_KHONG_HOP_LE);
+        }
+
+      } catch (DuplicateKeyException ex) {
+        log.warn("Duplicate SKU code. productId={}, skuCode={}", productId, sku.getSku_code(), ex);
+
+        throw new BusinessException(MessageCode.MA_SKU_DA_TON_TAI, ex);
+
+      } catch (DataIntegrityViolationException ex) {
         log.error(
-            "Insert SKU failed. productId={}, skuCode={}, rows={}",
+            "SKU insert violates database constraint. productId={}, skuCode={}",
             productId,
             sku.getSku_code(),
-            rows);
-        throw new BusinessException(MessageCode.SKU_KHONG_HOP_LE);
+            ex);
+
+        throw new BusinessException(MessageCode.SKU_KHONG_HOP_LE, ex);
       }
     }
   }
