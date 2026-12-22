@@ -107,12 +107,18 @@ public class ProductServiceImpl implements ProductService {
     if (product == null) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
-    if (!"SELLER".equals(role)) {
+    if (role == null
+        || userId == null
+        || product.getCreatedBy() == null
+        || product.getCreatedByRole() == null) {
       throw new BusinessException(MessageCode.PRODUCT_FORBIDDEN);
     }
-    // Chỉ SELLER chỉ có thể thao tác đôi với sản phẩm chính mình
-    if (product.getCreatedBy() == null
-        || !product.getCreatedBy().trim().equals(String.valueOf(userId))) {
+
+    boolean sameUser = product.getCreatedBy().trim().equals(String.valueOf(userId));
+
+    boolean sameRole = product.getCreatedByRole().equalsIgnoreCase(role);
+
+    if (!sameUser || !sameRole) {
       throw new BusinessException(MessageCode.PRODUCT_FORBIDDEN);
     }
   }
