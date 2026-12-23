@@ -1,6 +1,6 @@
 package com.vt.cms.order.domain.repository;
 
-import com.vt.cms.base.request.Pagerequest;
+import com.vt.cms.base.request.PageRequest;
 import com.vt.cms.order.application.dto.response.OrderResponse;
 import com.vt.cms.order.application.dto.response.OrderStatusCountDto;
 import com.vt.cms.order.domain.entity.Order;
@@ -26,7 +26,7 @@ public interface OrderRepository {
 
   Order getOrderById(@Param("orderId") Integer orderId);
 
-  List<OrderResponse> listorder(Pagerequest pagerequest);
+  List<OrderResponse> listorder(PageRequest pagerequest);
 
   List<Order> getOrrderByCampaignId(Integer campaignId);
 

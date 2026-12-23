@@ -1,7 +1,7 @@
 package com.vt.cms.order.api;
 
-import com.vt.cms.base.request.Pagerequest;
-import com.vt.cms.base.response.APIRessponse;
+import com.vt.cms.base.request.PageRequest;
+import com.vt.cms.base.response.ApiResponse;
 import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.order.application.dto.request.CheckoutPreviewRequest;
@@ -33,31 +33,31 @@ public class BuyerOrderController {
   }
 
   @PostMapping("/checkoutpreview")
-  public ResponseEntity<APIRessponse> checkoutController(
+  public ResponseEntity<ApiResponse> checkoutController(
       @RequestBody CheckoutPreviewRequest request) {
     CheckoutPreviewResponse checkoutPreviewResponse = buyerOrderService.checkoutPreview(request);
-    return ResponseEntity.ok(new APIRessponse(200, "Thành công", checkoutPreviewResponse));
+    return ResponseEntity.ok(new ApiResponse(200, "Thành công", checkoutPreviewResponse));
   }
 
   @GetMapping("/get-shipping-available-services")
-  public ResponseEntity<APIRessponse> getShippingAvailableServices() {
+  public ResponseEntity<ApiResponse> getShippingAvailableServices() {
     List<ShippingServicesResponse> availableServices = buyerOrderService.getAvailableServices();
-    return ResponseEntity.ok(new APIRessponse(200, "Thành công", availableServices));
+    return ResponseEntity.ok(new ApiResponse(200, "Thành công", availableServices));
   }
 
   // Ham tao order
   @PostMapping("createOrder")
-  public ResponseEntity<APIRessponse> order(
+  public ResponseEntity<ApiResponse> order(
       @Valid @RequestBody CreateOrderRequest orderRequest, HttpServletRequest request) {
     Integer userId = (Integer) request.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
     OrderCreateResponse orderCreateResponse = buyerOrderService.createOrder(orderRequest, userId);
-    return ResponseEntity.ok(new APIRessponse(200, "Thành công", orderCreateResponse));
+    return ResponseEntity.ok(new ApiResponse(200, "Thành công", orderCreateResponse));
   }
 
   // Danh sách đơn hàng
   @GetMapping("order_list")
   public BaseResponse<PagingResponse<List<OrderResponse>>> order_list(
-      @ModelAttribute Pagerequest pagerequest) {
+      @ModelAttribute PageRequest pagerequest) {
     return buyerOrderService.listOrder(pagerequest);
   }
 
@@ -71,19 +71,18 @@ public class BuyerOrderController {
   }
 
   @GetMapping("/order-count")
-  public ResponseEntity<APIRessponse> countOrdersByStatus() {
+  public ResponseEntity<ApiResponse> countOrdersByStatus() {
 
     Map<OrderStatus, Integer> result = buyerOrderService.countOrdersByStatus();
 
-    return ResponseEntity.ok(new APIRessponse(200, "Lấy số lượng đơn hàng thành công", result));
+    return ResponseEntity.ok(new ApiResponse(200, "Lấy số lượng đơn hàng thành công", result));
   }
 
-// Chi tiết đơn hàng
-@GetMapping("/{order_id}")
-public OrderDetailResponse order_detail(
-        @PathVariable("order_id") Integer orderId) {
+  // Chi tiết đơn hàng
+  @GetMapping("/{order_id}")
+  public OrderDetailResponse order_detail(@PathVariable("order_id") Integer orderId) {
     return buyerOrderService.orderdetail(orderId);
-}
+  }
 
   @PostMapping("/{orderId}/received")
   public void received(@PathVariable Integer orderId) {

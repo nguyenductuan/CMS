@@ -1,6 +1,6 @@
 package com.vt.cms.warehouse.api;
 
-import com.vt.cms.base.response.APIRessponse;
+import com.vt.cms.base.response.ApiResponse;
 import com.vt.cms.warehouse.application.dto.request.WarehouseRequest;
 import com.vt.cms.warehouse.application.service.WarehouseService;
 import com.vt.cms.warehouse.domain.entity.Warehouse;
@@ -28,9 +28,8 @@ public class WarehouseController {
   }
 
   @PostMapping("/add")
-  public ResponseEntity<APIRessponse> createWarehouse(
-      @Valid @RequestBody WarehouseRequest request) {
+  public ResponseEntity<ApiResponse> createWarehouse(@Valid @RequestBody WarehouseRequest request) {
     warehouseService.createWarehouse(request);
-    return ResponseEntity.ok(new APIRessponse(200, "Tạo kho thành công"));
+    return ResponseEntity.ok(new ApiResponse(200, "Tạo kho thành công"));
   }
 }

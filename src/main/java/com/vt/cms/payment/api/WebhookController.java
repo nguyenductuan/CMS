@@ -1,6 +1,6 @@
 package com.vt.cms.payment.api;
 
-import com.vt.cms.base.response.APIRessponse;
+import com.vt.cms.base.response.ApiResponse;
 import com.vt.cms.payment.application.dto.request.PaymentupdateRequest;
 import com.vt.cms.payment.application.dto.request.ViettelPostWebhookRequest;
 import com.vt.cms.payment.application.service.PaymentService;
@@ -21,10 +21,10 @@ public class WebhookController {
 
   // Hàm giả lập thanh toán
   @PostMapping("/test/update")
-  public ResponseEntity<APIRessponse> updatePaymentTest(
+  public ResponseEntity<ApiResponse> updatePaymentTest(
       @Valid @RequestBody PaymentupdateRequest request) {
     paymentService.updatePaymentFromPartnerTest(request);
-    return ResponseEntity.ok(new APIRessponse(200, "Thành công"));
+    return ResponseEntity.ok(new ApiResponse(200, "Thành công"));
   }
 
   @PostMapping("/status")

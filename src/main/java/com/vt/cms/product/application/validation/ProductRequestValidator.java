@@ -9,7 +9,6 @@ import com.vt.cms.product.domain.enums.SkuStatus;
 import java.math.BigDecimal;
 import java.util.HashSet;
 import java.util.Set;
-import java.util.UUID;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -28,31 +27,25 @@ public class ProductRequestValidator {
     long totalSkuStock = 0;
     Set<String> codes = new HashSet<>();
     for (SkuRequest sku : request.getSkus()) {
-      // TODO: Nó chưa truy vấn DB để kiểm tra mã SKU đã tồn tại ở sản phẩm khác hay chưa mới chỉ
       // check trong danh sách gửi lên
       if (sku == null) throw new BusinessException(MessageCode.THONG_TIN_SKU_KHONG_DUOC_DE_TRONG);
-      if (sku.getSku_code() == null || sku.getSku_code().isBlank()) {
-        sku.setSku_code(
-            "SKU-" + UUID.randomUUID().toString().replace("-", "").substring(0, 20).toUpperCase());
-      } else {
-        sku.setSku_code(sku.getSku_code().trim());
-      }
+      sku.setSkuCode(sku.getSkuCode().trim());
 
       if (sku.getStatus() != SkuStatus.ACTIVE && sku.getStatus() != SkuStatus.INACTIVE)
         throw new BusinessException(MessageCode.SKU_NOT_IN_CREATED);
-      if (!codes.add(sku.getSku_code()))
+      if (!codes.add(sku.getSkuCode()))
         throw new BusinessException(MessageCode.MA_SKU_BI_TRUNG_TRONG_REQUEST);
       if (sku.getPrice() == null || sku.getPrice().compareTo(BigDecimal.ZERO) <= 0)
         throw new BusinessException(MessageCode.GIA_SKU_PHAI_LON_HON_0);
       if (sku.getStock() == null || sku.getStock() < 0)
         throw new BusinessException(MessageCode.TON_KHO_SKU_PHAI_0);
       totalSkuStock += sku.getStock();
-      if (sku.getImage_url() == null || sku.getImage_url().isBlank())
+      if (sku.getImageUrl() == null || sku.getImageUrl().isBlank())
         throw new BusinessException(MessageCode.ANH_SKU_KHONG_DUOC_DE_TRONG);
-      validateDimension(sku.getWeight_gram());
-      validateDimension(sku.getLength_cm());
-      validateDimension(sku.getWidth_cm());
-      validateDimension(sku.getHeight_cm());
+      validateDimension(sku.getWeightGram());
+      validateDimension(sku.getLengthCm());
+      validateDimension(sku.getWidthCm());
+      validateDimension(sku.getHeightCm());
     }
 
     if (request.getStock() == null || request.getStock() != totalSkuStock)

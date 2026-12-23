@@ -1,6 +1,6 @@
 package com.vt.cms.order.application.service;
 
-import com.vt.cms.base.request.Pagerequest;
+import com.vt.cms.base.request.PageRequest;
 import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.order.application.dto.request.CheckoutPreviewRequest;
@@ -23,7 +23,7 @@ public interface BuyerOrderService {
   void uploadOrderStatus(
       List<Integer> orderId, OrderStatus orderStatus, OrderSubStatus orderSubStatus);
 
-  BaseResponse<PagingResponse<List<OrderResponse>>> listOrder(Pagerequest pagerequest);
+  BaseResponse<PagingResponse<List<OrderResponse>>> listOrder(PageRequest pagerequest);
 
   CheckoutPreviewResponse checkoutPreview(CheckoutPreviewRequest request);
 

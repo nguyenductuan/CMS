@@ -1,4 +1,4 @@
-package com.vt.cms.product.application.service.Impl;
+package com.vt.cms.product.application.service.impl;
 
 import com.vt.cms.product.application.service.ProductSkuService;
 import com.vt.cms.product.domain.entity.Product_Sku;

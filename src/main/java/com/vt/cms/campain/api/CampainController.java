@@ -1,7 +1,7 @@
 package com.vt.cms.campain.api;
 
-import com.vt.cms.base.request.Pagerequest;
-import com.vt.cms.base.response.APIRessponse;
+import com.vt.cms.base.request.PageRequest;
+import com.vt.cms.base.response.ApiResponse;
 import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.campain.application.dto.request.CreatedCampainRequest;
@@ -33,41 +33,41 @@ public class CampainController {
   }
 
   @PostMapping("/add")
-  public ResponseEntity<APIRessponse> createCampain(
+  public ResponseEntity<ApiResponse> createCampain(
       @RequestBody CreatedCampainRequest request, HttpServletRequest httpRequest) {
     Integer userId = (Integer) httpRequest.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
     campainService.createdCampain(request, userId);
-    return ResponseEntity.ok(new APIRessponse(200, "Tạo chiến dịch thành công"));
+    return ResponseEntity.ok(new ApiResponse(200, "Tạo chiến dịch thành công"));
   }
 
   // Lấy danh sách chiến dịch
   @GetMapping("/listcampain")
   public BaseResponse<PagingResponse<List<CampainResponse>>> getCampain(
-      @ModelAttribute Pagerequest request) {
+      @ModelAttribute PageRequest request) {
     return campainService.getlist(request);
   }
 
   // Thay đổi trạng thái chiến dịch
   @PutMapping("/status/{id}/{status}")
-  public ResponseEntity<APIRessponse> updateCampain(
+  public ResponseEntity<ApiResponse> updateCampain(
       @PathVariable("id") Integer campain_id,
       @PathVariable("status") CampainStatus status,
       HttpServletRequest httpRequest) {
     log.info("Request update status campain");
     Integer userId = (Integer) httpRequest.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
     campainService.updatestatus(campain_id, status, userId);
-    return ResponseEntity.ok(new APIRessponse(200, "Cập nhật trạng thái thành công"));
+    return ResponseEntity.ok(new ApiResponse(200, "Cập nhật trạng thái thành công"));
   }
 
   // Kết thúc chiến dịch
   @PutMapping("/finish_campain/{id}")
-  public ResponseEntity<APIRessponse> finishCampain(
+  public ResponseEntity<ApiResponse> finishCampain(
       @PathVariable("id") Integer campaignId, HttpServletRequest request) {
     log.info("Start finish Campain");
     Integer userID = (Integer) request.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
     String role = (String) request.getAttribute(JwtAuthenticationFilter.ROLE_ATTRIBUTE);
     campainService.finishCampain(campaignId, userID, role);
-    return ResponseEntity.ok(new APIRessponse(200, "Kết thúc chiến dịch thành công"));
+    return ResponseEntity.ok(new ApiResponse(200, "Kết thúc chiến dịch thành công"));
   }
 
   // Chi tiết chiến dịch
@@ -81,19 +81,19 @@ public class CampainController {
    * Bảng danh sách gồm các thông tin: Ngưới mua, Mã đơn, Tổng SL,Tổng tiền, thời gian, Trạng thái
    */
   @GetMapping("/deaitlCampain/{id}")
-  public ResponseEntity<APIRessponse> deaitlCampain(@PathVariable("id") Integer campain_id) {
+  public ResponseEntity<ApiResponse> deaitlCampain(@PathVariable("id") Integer campain_id) {
     CampainResponse response = campainService.deaitlCampain(campain_id);
-    return ResponseEntity.ok(new APIRessponse(200, "Thành công", response));
+    return ResponseEntity.ok(new ApiResponse(200, "Thành công", response));
   }
 
   // Xóa chiến dịch
   @DeleteMapping("/deletecampain/{id}")
-  public ResponseEntity<APIRessponse> deleteCampain(
+  public ResponseEntity<ApiResponse> deleteCampain(
       @PathVariable("id") Integer campainId, HttpServletRequest httpRequest) {
     log.info("Request delete campain");
     Integer userId = (Integer) httpRequest.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
     campainService.deletecampain(campainId, userId);
 
-    return ResponseEntity.ok(new APIRessponse(200, "Xóa chến dịch thành công"));
+    return ResponseEntity.ok(new ApiResponse(200, "Xóa chến dịch thành công"));
   }
 }

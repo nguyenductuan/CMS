@@ -1,4 +1,4 @@
-package com.vt.cms.product.application.service.Impl;
+package com.vt.cms.product.application.service.impl;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vt.cms.Exception.BusinessException;
 import com.vt.cms.base.enums.MessageCode;
 import com.vt.cms.base.request.PageInfo;
-import com.vt.cms.base.request.Pagerequest;
+import com.vt.cms.base.request.PageRequest;
 import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.campain.domain.repository.CampainProductRepository;
@@ -81,7 +81,7 @@ public class ProductServiceImpl implements ProductService {
         existingByCode.put(existingSku.getSku_code(), existingSku);
     }
     for (SkuRequest request : requests) {
-      Product_Sku existingSku = existingByCode.get(request.getSku_code().trim());
+      Product_Sku existingSku = existingByCode.get(request.getSkuCode().trim());
       if (existingSku == null) {
         saveSkus(productId, List.of(request), userId);
         continue;
@@ -126,16 +126,16 @@ public class ProductServiceImpl implements ProductService {
   private Product_Sku mapSkuFields(Integer productId, SkuRequest request) {
     Product_Sku sku = new Product_Sku();
     sku.setProduct_id(productId);
-    sku.setSku_code(request.getSku_code().trim());
-    sku.setHeight_cm(request.getHeight_cm());
-    sku.setWidth_cm(request.getWidth_cm());
-    sku.setLength_cm(request.getLength_cm());
-    sku.setWeight_gram(request.getWeight_gram());
-    sku.setType_product(request.getType_product());
+    sku.setSku_code(request.getSkuCode().trim());
+    sku.setHeight_cm(request.getHeightCm());
+    sku.setWidth_cm(request.getWidthCm());
+    sku.setLength_cm(request.getLengthCm());
+    sku.setWeight_gram(request.getWeightGram());
+    sku.setType_product(request.getTypeProduct());
     sku.setStock(request.getStock());
     sku.setStatus(request.getStatus());
     sku.setPrice(request.getPrice());
-    sku.setImage_url(request.getImage_url());
+    sku.setImage_url(request.getImageUrl());
     sku.setAttribute(request.getAttribute());
     return sku;
   }
@@ -218,14 +218,14 @@ public class ProductServiceImpl implements ProductService {
         productSkus.stream()
             .map(sku -> {
               SkuRequest request = new SkuRequest();
-              request.setSku_code(sku.getSku_code());
+              request.setSkuCode(sku.getSku_code());
               request.setAttribute(sku.getAttribute());
-              request.setType_product(sku.getType_product());
-              request.setImage_url(sku.getImage_url());
-              request.setWeight_gram(sku.getWeight_gram());
-              request.setWidth_cm(sku.getWidth_cm());
-              request.setHeight_cm(sku.getHeight_cm());
-              request.setLength_cm(sku.getLength_cm());
+              request.setTypeProduct(sku.getType_product());
+              request.setImageUrl(sku.getImage_url());
+              request.setWeightGram(sku.getWeight_gram());
+              request.setWidthCm(sku.getWidth_cm());
+              request.setHeightCm(sku.getHeight_cm());
+              request.setLengthCm(sku.getLength_cm());
               request.setPrice(sku.getPrice());
               request.setStock(sku.getStock());
               request.setStatus(sku.getStatus());
@@ -257,7 +257,7 @@ public class ProductServiceImpl implements ProductService {
   public void editproduct(Integer id, CreateProductRequest request, Integer userId, String role) {
     if (id == null || id <= 0) throw new BusinessException(MessageCode.ID_SAN_PHAM_KHONG_HOP_LE);
     productRequestValidator.validate(request);
-    if (isCheckProduct(id)) {
+    if (isCheckProductExists(id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
     if (ischeckProductInCampain(id)) {
@@ -295,14 +295,14 @@ public class ProductServiceImpl implements ProductService {
   }
 
   /* Kiểm tra sự tồn tại của sản phẩm */
-  public boolean isCheckProduct(Integer productId) {
+  public boolean isCheckProductExists(Integer productId) {
     Product existing = productRepository.getProductById(productId);
     return existing == null || productId == null || productId <= 0;
   }
 
   @Override
   // Danh sách sản phẩm
-  public BaseResponse<PagingResponse<List<ProductResponse>>> listproduct(Pagerequest request) {
+  public BaseResponse<PagingResponse<List<ProductResponse>>> listproduct(PageRequest request) {
     if (request == null) throw new BusinessException(MessageCode.PAGE_NOT_FOUND);
     if (request.getPageNo() == null || request.getPageNo() < 0)
       throw new BusinessException(MessageCode.PAGE_NO_MUST_BE_GREATER_THAN_OR_EQUAL_TO_0);
@@ -325,16 +325,16 @@ public class ProductServiceImpl implements ProductService {
           productSkus.stream()
               .map(sku -> {
                 SkuRequest skuRequest = new SkuRequest();
-                skuRequest.setSku_code(sku.getSku_code());
+                skuRequest.setSkuCode(sku.getSku_code());
                 skuRequest.setAttribute(sku.getAttribute());
-                skuRequest.setType_product(sku.getType_product());
-                skuRequest.setImage_url(sku.getImage_url());
+                skuRequest.setTypeProduct(sku.getType_product());
+                skuRequest.setImageUrl(sku.getImage_url());
                 skuRequest.setPrice(sku.getPrice());
                 skuRequest.setStock(sku.getStock());
-                skuRequest.setWeight_gram(sku.getWeight_gram());
-                skuRequest.setLength_cm(sku.getLength_cm());
-                skuRequest.setWidth_cm(sku.getWidth_cm());
-                skuRequest.setHeight_cm(sku.getHeight_cm());
+                skuRequest.setWeightGram(sku.getWeight_gram());
+                skuRequest.setLengthCm(sku.getLength_cm());
+                skuRequest.setWidthCm(sku.getWidth_cm());
+                skuRequest.setHeightCm(sku.getHeight_cm());
                 skuRequest.setStatus(sku.getStatus());
 
                 return skuRequest;
@@ -366,7 +366,7 @@ public class ProductServiceImpl implements ProductService {
   // Cập nhật trạng thái sp
   public void approvedProduct(Integer product_id, Integer userId) {
 
-    if (isCheckProduct(product_id)) {
+    if (isCheckProductExists(product_id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
     if (isCheckProductStatus(product_id)) {
@@ -380,7 +380,7 @@ public class ProductServiceImpl implements ProductService {
   @Transactional(rollbackFor = Exception.class)
   public void rejectProduct(Integer product_id, Integer userId, String reason, String role) {
 
-    if (isCheckProduct(product_id)) {
+    if (isCheckProductExists(product_id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
     if (isCheckProductStatus(product_id)) {
@@ -397,7 +397,7 @@ public class ProductServiceImpl implements ProductService {
   @Transactional(rollbackFor = Exception.class)
   /* Xóa sản phẩm */
   public void deleteProduct(Integer product_id, String role, Integer userId) {
-    if (isCheckProduct(product_id)) {
+    if (isCheckProductExists(product_id)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
     if (isCheckProductStatus(product_id)) {

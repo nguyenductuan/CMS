@@ -1,6 +1,6 @@
 package com.vt.cms.product.api;
 
-import com.vt.cms.base.response.APIRessponse;
+import com.vt.cms.base.response.ApiResponse;
 import com.vt.cms.product.application.dto.req.CreateReviewRequest;
 import com.vt.cms.product.application.service.ProductReviewService;
 import com.vt.cms.security.JwtAuthenticationFilter;
@@ -24,12 +24,12 @@ public class ProductReviewController {
    * @return Kết quả xử lý của hàm.
    */
   @PostMapping("/review")
-  public ResponseEntity<APIRessponse> createReview(
+  public ResponseEntity<ApiResponse> createReview(
       @Valid @RequestBody CreateReviewRequest request, HttpServletRequest httpRequest) {
     Integer userId = (Integer) httpRequest.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
     String username = (String) httpRequest.getAttribute(JwtAuthenticationFilter.USERNAME_ATTRIBUTE);
     return ResponseEntity.ok(
-        new APIRessponse(
+        new ApiResponse(
             200,
             "Đánh giá sản phẩm thành công",
             reviewService.createReview(request, userId, username)));

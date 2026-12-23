@@ -1,22 +1,22 @@
 package com.vt.cms.campain.domain.repository;
 
-import com.vt.cms.base.request.Pagerequest;
+import com.vt.cms.base.request.PageRequest;
 import com.vt.cms.campain.application.dto.response.CampainResponse;
 import com.vt.cms.campain.domain.enity.Campain;
 import com.vt.cms.campain.domain.enums.CampainStatus;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
-import java.time.LocalDateTime;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface CampainRepository {
-  long countCampains(Pagerequest request);
+  long countCampains(PageRequest request);
 
   int restoreQuantity(@Param("campaignId") Integer campaignId, @Param("quantity") Integer quantity);
 
-  List<CampainResponse> getlistcampain(Pagerequest request);
+  List<CampainResponse> getlistcampain(PageRequest request);
 
   void savecampain(Campain campain);
 

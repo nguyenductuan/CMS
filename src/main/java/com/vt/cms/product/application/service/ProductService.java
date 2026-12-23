@@ -1,6 +1,6 @@
 package com.vt.cms.product.application.service;
 
-import com.vt.cms.base.request.Pagerequest;
+import com.vt.cms.base.request.PageRequest;
 import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.product.application.dto.req.CreateProductRequest;
@@ -20,7 +20,7 @@ public interface ProductService {
       Integer id, CreateProductRequest createProductRequest, Integer userId, String role);
 
   /** Lấy danh sách listproduct. Tham số và kết quả tuân theo chữ ký phương thức. */
-  BaseResponse<PagingResponse<List<ProductResponse>>> listproduct(Pagerequest request);
+  BaseResponse<PagingResponse<List<ProductResponse>>> listproduct(PageRequest request);
 
   /* Duyệt sản phẩm */
   void approvedProduct(Integer product_id, Integer userId);

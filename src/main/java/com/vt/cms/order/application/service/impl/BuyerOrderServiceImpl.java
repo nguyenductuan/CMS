@@ -7,7 +7,7 @@ import com.vt.cms.Log.domain.enums.RoleAction;
 import com.vt.cms.Log.domain.repository.OrderActionLogRepository;
 import com.vt.cms.base.enums.MessageCode;
 import com.vt.cms.base.request.PageInfo;
-import com.vt.cms.base.request.Pagerequest;
+import com.vt.cms.base.request.PageRequest;
 import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.campain.application.dto.response.CampaignProductResponse;
@@ -152,7 +152,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
   }
 
   @Override
-  public BaseResponse<PagingResponse<List<OrderResponse>>> listOrder(Pagerequest pagerequest) {
+  public BaseResponse<PagingResponse<List<OrderResponse>>> listOrder(PageRequest pagerequest) {
 
     int totalCount = 10;
     long totalpage = 2;

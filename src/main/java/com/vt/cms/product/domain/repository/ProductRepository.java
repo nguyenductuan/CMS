@@ -1,6 +1,6 @@
 package com.vt.cms.product.domain.repository;
 
-import com.vt.cms.base.request.Pagerequest;
+import com.vt.cms.base.request.PageRequest;
 import com.vt.cms.product.application.dto.response.ProductResponse;
 import com.vt.cms.product.domain.entity.Product;
 import com.vt.cms.product.domain.entity.ProductDetail;
@@ -15,9 +15,9 @@ public interface ProductRepository {
 
   ProductResponse detailProduct(@Param("productId") Integer productId);
 
-  List<ProductResponse> listproduct(Pagerequest request);
+  List<ProductResponse> listproduct(PageRequest request);
 
-  long countproduct(Pagerequest request);
+  long countproduct(PageRequest request);
 
   int insertProduct(Product product);
 

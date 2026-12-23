@@ -3,7 +3,7 @@ package com.vt.cms.campain.application.service.Impl;
 import com.vt.cms.Exception.BusinessException;
 import com.vt.cms.base.enums.MessageCode;
 import com.vt.cms.base.request.PageInfo;
-import com.vt.cms.base.request.Pagerequest;
+import com.vt.cms.base.request.PageRequest;
 import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.campain.application.dto.request.CampainProductRequest;
@@ -324,7 +324,7 @@ public class CampainServiceImpl implements CampainService {
 
   @Override
   /** Lấy dữ liệu getlist */
-  public BaseResponse<PagingResponse<List<CampainResponse>>> getlist(Pagerequest request) {
+  public BaseResponse<PagingResponse<List<CampainResponse>>> getlist(PageRequest request) {
     if (request == null) throw new BusinessException(MessageCode.PAGE_NOT_FOUND);
     if (request.getPageNo() == null || request.getPageNo() < 0)
       throw new BusinessException(MessageCode.PAGE_NO_MUST_BE_GREATER_THAN_OR_EQUAL_TO_0);

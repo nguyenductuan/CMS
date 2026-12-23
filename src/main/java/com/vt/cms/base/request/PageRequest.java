@@ -3,7 +3,7 @@ package com.vt.cms.base.request;
 import lombok.Data;
 
 @Data
-public class Pagerequest {
+public class PageRequest {
 
   private Integer pageNo = 0;
 

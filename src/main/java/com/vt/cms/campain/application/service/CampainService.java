@@ -1,6 +1,6 @@
 package com.vt.cms.campain.application.service;
 
-import com.vt.cms.base.request.Pagerequest;
+import com.vt.cms.base.request.PageRequest;
 import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.campain.application.dto.request.CreatedCampainRequest;
@@ -18,7 +18,7 @@ public interface CampainService {
   CampainResponse deaitlCampain(Integer campain_id);
 
   /** Lấy dữ liệu getlist. Tham số và kết quả tuân theo chữ ký phương thức. */
-  BaseResponse<PagingResponse<List<CampainResponse>>> getlist(Pagerequest request);
+  BaseResponse<PagingResponse<List<CampainResponse>>> getlist(PageRequest request);
 
   /** Xóa deletecampain. Tham số và kết quả tuân theo chữ ký phương thức. */
   void deletecampain(Integer campainId, Integer userId);
