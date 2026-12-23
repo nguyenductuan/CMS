@@ -46,6 +46,7 @@ public class ProductController {
 
   // Từ chối sản phẩm đang chờ duyệt
   @PutMapping("reject/{product_id}")
+  // TODO: Xử lý check valdate trường lý do
   public ResponseEntity<APIRessponse> rejectProduct(
       @PathVariable Integer product_id, HttpServletRequest request, String reason) {
     Integer userId = (Integer) request.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);

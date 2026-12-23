@@ -179,7 +179,7 @@
         FROM campaign c
 
                  INNER JOIN products p
-                            ON p.id = #{product_id} AND p.is_deleted = 'false'
+                            ON p.id = #{product_id} AND p.is_deleted = 0
 
         WHERE c.id = #{campaign_id}
           AND c.is_deleted = 'false';
@@ -296,7 +296,7 @@
         ) AS total_stock
 
         FROM products p
-        WHERE p.is_deleted = 'false'
+        WHERE p.is_deleted = 0
 
         <if test="status != null and status != ''">
             AND p.status = #{status}
@@ -312,7 +312,7 @@
     <select id="countproduct" resultType="long">
         SELECT COUNT(id)
         FROM products p
-        WHERE p.is_deleted = 'false'
+        WHERE p.is_deleted = 0
         <if test="status != null and status != ''">
             AND p.status = #{status}
         </if>
@@ -387,7 +387,7 @@
           AND NOT EXISTS (SELECT 1
                           FROM campain_product cp
                           WHERE cp.product_id = products.id
-                            AND cp.is_deleted = 'false')
+                            AND cp.is_deleted = 0)
     </update>
 
     <select id="getRating">

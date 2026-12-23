@@ -290,8 +290,8 @@ public class ProductServiceImpl implements ProductService {
     if (existing == null) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
-    return (ProductStatus.APPROVED.equals(existing.getStatus())
-        || ProductStatus.REJECTED.equals(existing.getStatus()));
+    return (!ProductStatus.PENDING.equals(
+        existing.getStatus())); // Fix không phải PENDING thì không được duyệt hoặc từ chối
   }
 
   /* Kiểm tra sự tồn tại của sản phẩm */
