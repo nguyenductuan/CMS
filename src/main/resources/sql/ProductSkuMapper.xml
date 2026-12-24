@@ -200,5 +200,12 @@
         </foreach>
 
     </select>
-
+    <update id="updateIsDeleteByProductIdAndSkuCode">
+        UPDATE product_sku s
+        SET s.is_deleted = #{isDelete},
+            s.updated_at = NOW(),
+            s.updated_by = #{userId}
+        WHERE s.product_id = #{productId}
+          AND s.sku_code = #{skuCode}
+    </update>
 </mapper>

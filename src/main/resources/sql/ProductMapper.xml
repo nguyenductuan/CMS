@@ -203,7 +203,7 @@
                p.type_products_name,
                p.type_products           AS typeProductsRaw,
                p.cancel_at,
-               p.stock,
+
                (SELECT COUNT(*)
                 FROM product_sku ps
                 WHERE ps.product_id = p.id
@@ -252,7 +252,7 @@
             type_products        = #{product.typeProducts},
             type_products_name   = #{product.typeProductsName},
             updated_at           = #{product.updatedAt},
-            stock                = #{product.stock},
+
             updated_by           = #{userId}
         WHERE id = #{id}
           AND is_deleted = 0
@@ -265,7 +265,6 @@
         p.name,
         p.description,
         p.created_at,
-        p.stock,
         p.cancel_by,
         p.cancel_by_role,
         p.cancel_at,
@@ -401,4 +400,6 @@
         FROM product_stats
         WHERE product_id = #{productId}
     </select>
+
+
 </mapper>

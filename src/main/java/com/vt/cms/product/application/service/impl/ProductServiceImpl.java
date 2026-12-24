@@ -80,8 +80,10 @@ public class ProductServiceImpl implements ProductService {
       if (existingSku.getSku_code() != null)
         existingByCode.put(existingSku.getSku_code(), existingSku);
     }
+    Set<String> requestSkuCodes = new HashSet<>(); // Lưu danh sách SKu Fe gửi lên
     for (SkuRequest request : requests) {
-      Product_Sku existingSku = existingByCode.get(request.getSkuCode().trim());
+      requestSkuCodes.add(request.getSkuCode()); // thêm vào danh sách
+      Product_Sku existingSku = existingByCode.get(request.getSkuCode());
       if (existingSku == null) {
         saveSkus(productId, List.of(request), userId);
         continue;
@@ -99,6 +101,13 @@ public class ProductServiceImpl implements ProductService {
         throw new BusinessException(MessageCode.SKU_KHONG_HOP_LE);
       }
     }
+    // Xóa những bản ghi không cso trong dánh ách FE gửi lên
+    for (Product_Sku existingSku : existingByCode.values()) {
+      if (!requestSkuCodes.contains(existingSku.getSku_code())) {
+        productSkuRepository.updateIsDeleteByProductIdAndSkuCode(
+            productId, existingSku.getSku_code(), 1, userId.toString());
+      }
+    }
   }
 
   // Kiểm tra quyền sở hữu sp của chính mình
@@ -107,18 +116,11 @@ public class ProductServiceImpl implements ProductService {
     if (product == null) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
-    if (role == null
-        || userId == null
-        || product.getCreatedBy() == null
-        || product.getCreatedByRole() == null) {
+    if (role == null || userId == null || product.getCreatedBy() == null) {
       throw new BusinessException(MessageCode.PRODUCT_FORBIDDEN);
     }
-
     boolean sameUser = product.getCreatedBy().trim().equals(String.valueOf(userId));
-
-    boolean sameRole = product.getCreatedByRole().equalsIgnoreCase(role);
-
-    if (!sameUser || !sameRole) {
+    if (!sameUser) {
       throw new BusinessException(MessageCode.PRODUCT_FORBIDDEN);
     }
   }
@@ -176,8 +178,8 @@ public class ProductServiceImpl implements ProductService {
 
   @Override
   /** Thực hiện xử lý nghiệp vụ detail */
-  public ProductResponse detail(Integer product_id) {
-    ProductResponse product = productRepository.detailProduct(product_id);
+  public ProductResponse detail(Integer productId) {
+    ProductResponse product = productRepository.detailProduct(productId);
     if (product == null) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
@@ -186,7 +188,7 @@ public class ProductServiceImpl implements ProductService {
     response.setName(product.getName());
     response.setDescription(product.getDescription());
     response.setStatus(product.getStatus());
-    Product approverInfo = productRepository.getProductById(product_id);
+    Product approverInfo = productRepository.getProductById(productId);
     if (approverInfo != null) {
       response.setApproveBy(approverInfo.getApproveBy());
       response.setApproveByRole(approverInfo.getApproveByRole());
@@ -200,7 +202,7 @@ public class ProductServiceImpl implements ProductService {
     response.setJsonMedias(product.getJsonMedias());
     response.setUpdatedAt(product.getUpdatedAt());
     response.setSkuCount(product.getSkuCount());
-    response.setTotalSolid(getTotalSold(product_id));
+    response.setTotalSolid(getTotalSold(productId));
     response.setStock(product.getStock());
     response.setCancelBy(product.getCancelBy());
     response.setCancelByRole(product.getCancelByRole());
@@ -213,28 +215,7 @@ public class ProductServiceImpl implements ProductService {
         parseJson(product.getTypeProductsRaw(), new TypeReference<List<TypeProductRequest>>() {}));
 
     // ========================= SKU =========================
-    List<Product_Sku> productSkus = productSkuRepository.findByProductId(product_id);
-    List<SkuRequest> skus =
-        productSkus.stream()
-            .map(sku -> {
-              SkuRequest request = new SkuRequest();
-              request.setSkuCode(sku.getSku_code());
-              request.setAttribute(sku.getAttribute());
-              request.setTypeProduct(sku.getType_product());
-              request.setImageUrl(sku.getImage_url());
-              request.setWeightGram(sku.getWeight_gram());
-              request.setWidthCm(sku.getWidth_cm());
-              request.setHeightCm(sku.getHeight_cm());
-              request.setLengthCm(sku.getLength_cm());
-              request.setPrice(sku.getPrice());
-              request.setStock(sku.getStock());
-              request.setStatus(sku.getStatus());
-              request.setAttribute(sku.getAttribute());
-              request.setAttrIndex(sku.getAttrIndex());
-              return request;
-            })
-            .toList();
-    response.setSkus(skus);
+    response.setSkus(getSkusByProductId(productId));
     return response;
   }
 
@@ -269,13 +250,13 @@ public class ProductServiceImpl implements ProductService {
     // Kiểm tra sản phẩm có phải của chính mình không
     assertProductOwnership(id, role, userId);
     Product update = productEntityMapper.toUpdateProduct(request, userId, role);
-    update.setUpdatedAt(LocalDateTime.now());
-    update.setUpdatedBy(userId.toString());
     int rows = productRepository.updateProduct(update, id, userId);
+    System.out.println("rows" + request.getSkus().size());
     if (rows != 1) {
       log.error("Update product failed. productId={}, rows={}", id, rows);
       throw new BusinessException(MessageCode.UPDATE_PRODUCT_FAILED);
     }
+
     // Merge SKU theo sku_code để không vô tình xóa SKU đang được campaign tham chiếu.
     mergeSkus(id, request.getSkus(), userId);
     log.info(
@@ -300,6 +281,31 @@ public class ProductServiceImpl implements ProductService {
     return existing == null || productId == null || productId <= 0;
   }
 
+  // Hàm lấy danh sách SKU của 1 sản phẩm
+  public List<SkuRequest> getSkusByProductId(Integer productId) {
+    List<Product_Sku> productSkus = productSkuRepository.findByProductId(productId);
+    List<SkuRequest> skus =
+        productSkus.stream()
+            .map(sku -> {
+              SkuRequest request = new SkuRequest();
+              request.setSkuCode(sku.getSku_code());
+              request.setAttribute(sku.getAttribute());
+              request.setTypeProduct(sku.getType_product());
+              request.setImageUrl(sku.getImage_url());
+              request.setWeightGram(sku.getWeight_gram());
+              request.setWidthCm(sku.getWidth_cm());
+              request.setHeightCm(sku.getHeight_cm());
+              request.setLengthCm(sku.getLength_cm());
+              request.setPrice(sku.getPrice());
+              request.setStock(sku.getStock());
+              request.setStatus(sku.getStatus());
+              request.setAttrIndex(sku.getAttrIndex());
+              return request;
+            })
+            .toList();
+    return skus;
+  }
+
   @Override
   // Danh sách sản phẩm
   public BaseResponse<PagingResponse<List<ProductResponse>>> listproduct(PageRequest request) {
@@ -319,29 +325,7 @@ public class ProductServiceImpl implements ProductService {
     }
     // Lấy danh sách SKU cho từng sản phẩm
     for (ProductResponse item : product) {
-      List<Product_Sku> productSkus = productSkuRepository.findByProductId(item.getId());
-
-      List<SkuRequest> skus =
-          productSkus.stream()
-              .map(sku -> {
-                SkuRequest skuRequest = new SkuRequest();
-                skuRequest.setSkuCode(sku.getSku_code());
-                skuRequest.setAttribute(sku.getAttribute());
-                skuRequest.setTypeProduct(sku.getType_product());
-                skuRequest.setImageUrl(sku.getImage_url());
-                skuRequest.setPrice(sku.getPrice());
-                skuRequest.setStock(sku.getStock());
-                skuRequest.setWeightGram(sku.getWeight_gram());
-                skuRequest.setLengthCm(sku.getLength_cm());
-                skuRequest.setWidthCm(sku.getWidth_cm());
-                skuRequest.setHeightCm(sku.getHeight_cm());
-                skuRequest.setStatus(sku.getStatus());
-
-                return skuRequest;
-              })
-              .toList();
-
-      item.setSkus(skus);
+      item.setSkus(getSkusByProductId(item.getId()));
     }
     long totalCount = productRepository.countproduct(request);
     long totalpage = (long) Math.ceil((double) totalCount / request.getPageSize());

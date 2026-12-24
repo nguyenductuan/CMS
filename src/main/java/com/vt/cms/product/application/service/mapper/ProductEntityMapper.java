@@ -20,37 +20,33 @@ public class ProductEntityMapper {
     this.objectMapper = objectMapper;
   }
 
+  public void mapCommonFields(Product product, CreateProductRequest requets) {
+    product.setName(requets.getName());
+    product.setDescription(requets.getDescription());
+    product.setStatus(requets.getStatus());
+    product.setTypeProducts(toJson(requets.getTypeProducts()));
+    product.setJsonAttributes(toJson(requets.getAttributes()));
+    product.setJsonMedias(toJson(requets.getMedias()));
+    //    product.setStock(requets.getStock());
+    product.setJsonImages(toJson(requets.getImages()));
+    product.setJsonAttributesName(requets.getAttributesName());
+    product.setTypeProductsName(requets.getTypeProductsName());
+  }
+
   public Product toNewProduct(CreateProductRequest request, Integer userId, String role) {
     Product product = new Product();
-    product.setName(request.getName().trim());
-    product.setDescription(request.getDescription());
-    product.setStatus(request.getStatus());
+    mapCommonFields(product, request);
     product.setCreatedByRole(role);
     product.setCreatedAt(LocalDateTime.now());
     product.setCreatedBy(userId.toString());
-    product.setTypeProducts(toJson(request.getType_products()));
-    product.setJsonAttributes(toJson(request.getAttributes()));
-    product.setJsonMedias(toJson(request.getMedias()));
-    product.setStock(request.getStock());
-    product.setJsonImages(toJson(request.getImages()));
-    product.setJsonAttributesName(request.getAttributes_name());
-    product.setTypeProductsName(request.getType_products_name());
     return product;
   }
 
   public Product toUpdateProduct(CreateProductRequest request, Integer userId, String role) {
     Product product = new Product();
-    product.setName(request.getName().trim());
-    product.setDescription(request.getDescription());
-    product.setStatus(request.getStatus());
-    product.setCreatedByRole(role);
-    product.setTypeProducts(toJson(request.getType_products()));
-    product.setJsonAttributes(toJson(request.getAttributes()));
-    product.setJsonMedias(toJson(request.getMedias()));
-    product.setStock(request.getStock());
-    product.setJsonImages(toJson(request.getImages()));
-    product.setJsonAttributesName(request.getAttributes_name());
-    product.setTypeProductsName(request.getType_products_name());
+    mapCommonFields(product, request);
+    product.setUpdatedAt(LocalDateTime.now());
+    product.setUpdatedBy(userId.toString());
     return product;
   }
 

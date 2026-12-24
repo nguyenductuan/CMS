@@ -45,4 +45,10 @@ public interface ProductSkuRepository {
   void saveSkus(@Param("skus") List<Product_Sku> productSkus);
 
   List<SkuResponse> findSkuWithCampaignStock(Set<Integer> ids, Set<Integer> campaignIds);
+
+  int updateIsDeleteByProductIdAndSkuCode(
+      @Param("productId") Integer productId,
+      @Param("skuCode") String skuCode,
+      @Param("isDelete") Integer isDelete,
+      @Param("userId") String userId);
 }

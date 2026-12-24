@@ -24,7 +24,7 @@ public class ProductRequestValidator {
       throw new BusinessException(MessageCode.SAN_PHAM_PHAI_CO_IT_NHAT_MOT_SKU);
     if (request.getStatus() != ProductStatus.PENDING)
       throw new BusinessException(MessageCode.PRODUCT_NOT_IN_CREATED);
-    long totalSkuStock = 0;
+    //    long totalSkuStock = 0;
     Set<String> codes = new HashSet<>();
     for (SkuRequest sku : request.getSkus()) {
       // check trong danh sách gửi lên
@@ -39,7 +39,7 @@ public class ProductRequestValidator {
         throw new BusinessException(MessageCode.GIA_SKU_PHAI_LON_HON_0);
       if (sku.getStock() == null || sku.getStock() < 0)
         throw new BusinessException(MessageCode.TON_KHO_SKU_PHAI_0);
-      totalSkuStock += sku.getStock();
+      // totalSkuStock += sku.getStock();
       if (sku.getImageUrl() == null || sku.getImageUrl().isBlank())
         throw new BusinessException(MessageCode.ANH_SKU_KHONG_DUOC_DE_TRONG);
       validateDimension(sku.getWeightGram());
@@ -47,9 +47,9 @@ public class ProductRequestValidator {
       validateDimension(sku.getWidthCm());
       validateDimension(sku.getHeightCm());
     }
-
-    if (request.getStock() == null || request.getStock() != totalSkuStock)
-      throw new BusinessException(MessageCode.STOCK_INVALID);
+    //
+    //    if (request.getStock() == null || request.getStock() != totalSkuStock)
+    //      throw new BusinessException(MessageCode.STOCK_INVALID);
   }
 
   private void validateDimension(String value) {

@@ -4,7 +4,6 @@ import com.vt.cms.product.application.dto.product.*;
 import com.vt.cms.product.domain.enums.ProductStatus;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import lombok.Data;
@@ -16,7 +15,7 @@ public class CreateProductRequest {
   private String name;
 
   private String description;
-  @NotNull private Integer stock;
+  //  @NotNull private Integer stock;
   private List<ImageRequest> images;
   private List<MediaRequest> medias;
   private List<AttributeRequest> attributes;
