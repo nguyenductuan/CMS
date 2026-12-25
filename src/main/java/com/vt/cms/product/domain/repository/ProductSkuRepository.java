@@ -17,7 +17,7 @@ public interface ProductSkuRepository {
    */
   List<Product_Sku> findSkuByIds(@Param("skuIds") List<Integer> ids);
 
-  int inserproductsku(Product_Sku productSku);
+  int insertProductSku(Product_Sku productSku);
 
   /**
    * Tìm kiếm find by product id. Các tham số và giá trị trả về được mô tả bởi chữ ký phương thức.

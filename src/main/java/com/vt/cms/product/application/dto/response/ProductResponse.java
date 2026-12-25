@@ -22,7 +22,6 @@ public class ProductResponse {
   private LocalDateTime updatedAt;
   private String jsonImages;
   private String jsonMedias;
-  private Integer stock;
   private Integer totalSolid;
   private String createdBy;
   private String cancelReason;

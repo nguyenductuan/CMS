@@ -29,8 +29,6 @@ public class ProductRequestValidator {
     for (SkuRequest sku : request.getSkus()) {
       // check trong danh sách gửi lên
       if (sku == null) throw new BusinessException(MessageCode.THONG_TIN_SKU_KHONG_DUOC_DE_TRONG);
-      sku.setSkuCode(sku.getSkuCode().trim());
-
       if (sku.getStatus() != SkuStatus.ACTIVE && sku.getStatus() != SkuStatus.INACTIVE)
         throw new BusinessException(MessageCode.SKU_NOT_IN_CREATED);
       if (!codes.add(sku.getSkuCode()))

@@ -81,6 +81,7 @@ public class ProductServiceImpl implements ProductService {
         existingByCode.put(existingSku.getSku_code(), existingSku);
     }
     Set<String> requestSkuCodes = new HashSet<>(); // Lưu danh sách SKu Fe gửi lên
+    LocalDateTime now = LocalDateTime.now();
     for (SkuRequest request : requests) {
       requestSkuCodes.add(request.getSkuCode()); // thêm vào danh sách
       Product_Sku existingSku = existingByCode.get(request.getSkuCode());
@@ -89,7 +90,7 @@ public class ProductServiceImpl implements ProductService {
         continue;
       }
       Product_Sku sku = mapSkuFields(productId, request);
-      sku.setUpdated_at(LocalDateTime.now());
+      sku.setUpdated_at(now);
       sku.setUpdated_by(userId.toString());
       int rows = productSkuRepository.updateByProductIdAndSkuCode(sku);
       if (rows != 1) {
@@ -148,7 +149,7 @@ public class ProductServiceImpl implements ProductService {
       sku.setCreated_by(userId.toString());
       sku.setCreated_at(LocalDateTime.now());
       try {
-        int rows = productSkuRepository.inserproductsku(sku);
+        int rows = productSkuRepository.insertProductSku(sku);
 
         if (rows != 1) {
           log.error(
@@ -203,7 +204,6 @@ public class ProductServiceImpl implements ProductService {
     response.setUpdatedAt(product.getUpdatedAt());
     response.setSkuCount(product.getSkuCount());
     response.setTotalSolid(getTotalSold(productId));
-    response.setStock(product.getStock());
     response.setCancelBy(product.getCancelBy());
     response.setCancelByRole(product.getCancelByRole());
     response.setCancelAt(product.getCancelAt());
@@ -251,7 +251,6 @@ public class ProductServiceImpl implements ProductService {
     assertProductOwnership(id, role, userId);
     Product update = productEntityMapper.toUpdateProduct(request, userId, role);
     int rows = productRepository.updateProduct(update, id, userId);
-    System.out.println("rows" + request.getSkus().size());
     if (rows != 1) {
       log.error("Update product failed. productId={}, rows={}", id, rows);
       throw new BusinessException(MessageCode.UPDATE_PRODUCT_FAILED);

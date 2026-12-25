@@ -27,7 +27,7 @@
 
     </resultMap>
 
-    <insert id="inserproductsku"
+    <insert id="insertProductSku"
             parameterType="com.vt.cms.product.domain.entity.Product_Sku"
             useGeneratedKeys="true"
             keyProperty="id">

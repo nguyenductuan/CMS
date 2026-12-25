@@ -10,7 +10,7 @@ public class SkuRequest {
   private String attribute;
   private String typeProduct;
   private String imageUrl;
-  private String skuCode;
+  @NotNull private String skuCode;
   @NotNull private BigDecimal price;
   @NotNull private Integer stock;
   private String weightGram;

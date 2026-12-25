@@ -15,7 +15,6 @@ public class CreateProductRequest {
   private String name;
 
   private String description;
-  //  @NotNull private Integer stock;
   private List<ImageRequest> images;
   private List<MediaRequest> medias;
   private List<AttributeRequest> attributes;
