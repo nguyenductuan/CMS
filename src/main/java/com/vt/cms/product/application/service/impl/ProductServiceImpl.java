@@ -102,7 +102,7 @@ public class ProductServiceImpl implements ProductService {
         throw new BusinessException(MessageCode.SKU_KHONG_HOP_LE);
       }
     }
-    // Xóa những bản ghi không cso trong dánh ách FE gửi lên
+    // Xóa những bản ghi không cso trong danh sách FE gửi lên
     for (Product_Sku existingSku : existingByCode.values()) {
       if (!requestSkuCodes.contains(existingSku.getSku_code())) {
         productSkuRepository.updateIsDeleteByProductIdAndSkuCode(
@@ -287,6 +287,7 @@ public class ProductServiceImpl implements ProductService {
         productSkus.stream()
             .map(sku -> {
               SkuRequest request = new SkuRequest();
+              request.setSkuId(sku.getId());
               request.setSkuCode(sku.getSku_code());
               request.setAttribute(sku.getAttribute());
               request.setTypeProduct(sku.getType_product());

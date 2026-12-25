@@ -7,6 +7,7 @@ import lombok.Data;
 
 @Data
 public class SkuRequest {
+  private Integer skuId;
   private String attribute;
   private String typeProduct;
   private String imageUrl;
