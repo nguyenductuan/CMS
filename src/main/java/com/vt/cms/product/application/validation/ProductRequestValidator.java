@@ -31,8 +31,6 @@ public class ProductRequestValidator {
       if (sku == null) throw new BusinessException(MessageCode.THONG_TIN_SKU_KHONG_DUOC_DE_TRONG);
       if (sku.getStatus() != SkuStatus.ACTIVE && sku.getStatus() != SkuStatus.INACTIVE)
         throw new BusinessException(MessageCode.SKU_NOT_IN_CREATED);
-      if (!codes.add(sku.getSkuCode()))
-        throw new BusinessException(MessageCode.MA_SKU_BI_TRUNG_TRONG_REQUEST);
       if (sku.getPrice() == null || sku.getPrice().compareTo(BigDecimal.ZERO) <= 0)
         throw new BusinessException(MessageCode.GIA_SKU_PHAI_LON_HON_0);
       if (sku.getStock() == null || sku.getStock() < 0)
@@ -56,9 +54,6 @@ public class ProductRequestValidator {
       validateDimension(sku.getWidthCm());
       validateDimension(sku.getHeightCm());
     }
-    //
-    //    if (request.getStock() == null || request.getStock() != totalSkuStock)
-    //      throw new BusinessException(MessageCode.STOCK_INVALID);
   }
 
   private void validateDimension(String value) {
