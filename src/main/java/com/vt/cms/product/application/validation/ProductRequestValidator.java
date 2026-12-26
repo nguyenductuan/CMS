@@ -17,6 +17,8 @@ public class ProductRequestValidator {
     Set<String> codes = new HashSet<>();
     for (SkuRequest sku : request.getSkus()) {
       if (sku == null) throw new BusinessException(MessageCode.SKU_NOT_FOUND);
+      if (sku.getSkuCode() == null || sku.getSkuCode().isBlank())
+        throw new BusinessException(MessageCode.SKU_INVALID);
       if (sku.getStatus() == null) throw new BusinessException(MessageCode.SKU_NOT_IN_INVALID);
       String skuCode = sku.getSkuCode().trim();
       if (!codes.add(skuCode)) {
