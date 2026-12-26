@@ -18,8 +18,7 @@ public class ProductRequestValidator {
       throw new BusinessException(MessageCode.THONG_TIN_SAN_PHAM_KHONG_DUOC_DE_TRONG);
     Set<String> codes = new HashSet<>();
     for (SkuRequest sku : request.getSkus()) {
-      if (request.getSkus() == null || request.getSkus().isEmpty())
-        throw new BusinessException(MessageCode.SKU_NOT_FOUND);
+      if (sku == null) throw new BusinessException(MessageCode.SKU_NOT_FOUND);
       if (sku.getSkuCode() == null || sku.getSkuCode().isBlank())
         throw new BusinessException(MessageCode.SKU_INVALID);
       if (sku.getStatus() == null
