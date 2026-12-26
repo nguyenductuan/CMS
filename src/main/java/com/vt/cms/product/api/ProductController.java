@@ -73,7 +73,7 @@ public class ProductController {
     return ResponseEntity.status(HttpStatus.CREATED)
         .body(
             new ApiResponse(
-                201, "THem mới thành công", productService.addProduct(request, userId, role)));
+                201, "Thêm mới thành công", productService.addProduct(request, userId, role)));
   }
 
   // Xóa sản phẩm

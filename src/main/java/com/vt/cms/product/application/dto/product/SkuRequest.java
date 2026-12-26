@@ -40,7 +40,9 @@ public class SkuRequest {
   @NotBlank(message = "Chiều cao  không được để trống")
   private String heightCm;
 
+  @NotNull(message = "Trạng thái SKU không được để trống")
   private SkuStatus status;
+
   private String attrIndex;
   private Integer typeProductIndex;
 }
