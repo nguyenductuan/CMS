@@ -13,7 +13,6 @@ public enum MessageCode {
   PAGE_NO_MUST_BE_GREATER_THAN_OR_EQUAL_TO_0("E007", "pageNo phải >= 0"),
   PAGE_SIZE_MUST_BE_BETWEEN_1_AND_100("E008", "pageSize phải nằm trong khoảng 1..100"),
   PAGE_NOT_FOUND("E009", "Thông tin phân trang không đợc để trống"),
-  PRODUCT_STATUS_INVALID("PRODUCT_01", "Trạng thái tạo sản phẩm không hợp lệ"),
   // Chiến dịch
   CAMPAIN_DELETE_FAILED("E010", "Xo chiến dịch không thành công"),
   TIME_INVALID("E11", "Thời gian không hợp lệ"),
@@ -23,6 +22,7 @@ public enum MessageCode {
   STOCK_NOT_ENOUGH("STOCK_002", "Số lượng sản phẩm trong kho không đủ"),
   STOCK_INSUFFICIENT(" STOCK_003", "Số lượng tồn kho không đủ"),
   SKU_OUT_OF_STOCK("STOCK_004", "SKuID hết hàng"),
+  SKU_NOT_FOUND("SKU_004", "SKU trống"),
   SKU_INVALID("SKU_003", "Thông tin SKu không hớp lệ"),
   SKU_NOT_IN_INVALID("SKU_001", "Trạng thái SKU không hợp lệ"),
 
@@ -39,7 +39,6 @@ public enum MessageCode {
   INVALID_PRICE("INVALID_PRICE", "Giá sản phẩm không hợp lệ"),
   PRODUCT_NOT_FOUND("PRODUCT_NOT_FOUND", "Sản phẩm không tồn tại"),
   CANNOT_CREATE_PRODUCT("CANNOT_CREATE_PRODUCT", "Không thể tạo sản phẩm"),
-  SKU_NOT_FOUND("SKU_NOT_FOUND", "SKU không tồn tại"),
   SKU_NOT_ACTIVE("SKU_NOT_ACTIVE", "SKU không ở trạng thái ACTIVE"),
   PRICE_NOT_FOUND_SKU(
       "PRICE_NOT_FOUND_SKU",
