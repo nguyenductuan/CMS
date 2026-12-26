@@ -24,8 +24,6 @@ public class ProductEntityMapper {
   public void mapCommonFields(Product product, CreateProductRequest request) {
     product.setName(request.getName());
     product.setDescription(request.getDescription());
-
-    product.setStatus(ProductStatus.PENDING);
     product.setTypeProducts(toJson(request.getTypeProducts()));
     product.setJsonAttributes(toJson(request.getAttributes()));
     product.setJsonMedias(toJson(request.getMedias()));
@@ -37,13 +35,14 @@ public class ProductEntityMapper {
   public Product toNewProduct(CreateProductRequest request, Integer userId, String role) {
     Product product = new Product();
     mapCommonFields(product, request);
+    product.setStatus(ProductStatus.PENDING);
     product.setCreatedByRole(role);
     product.setCreatedAt(LocalDateTime.now());
     product.setCreatedBy(userId.toString());
     return product;
   }
 
-  public Product toUpdateProduct(CreateProductRequest request, Integer userId, String role) {
+  public Product toUpdateProduct(CreateProductRequest request, Integer userId) {
     Product product = new Product();
     mapCommonFields(product, request);
     product.setUpdatedAt(LocalDateTime.now());

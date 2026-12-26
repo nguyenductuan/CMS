@@ -248,7 +248,7 @@ public class ProductServiceImpl implements ProductService {
     }
     // Kiểm tra sản phẩm có phải của chính mình không
     assertProductOwnership(id, role, userId);
-    Product update = productEntityMapper.toUpdateProduct(request, userId, role);
+    Product update = productEntityMapper.toUpdateProduct(request, userId);
     int rows = productRepository.updateProduct(update, id, userId);
     if (rows != 1) {
       log.error("Update product failed. productId={}, rows={}", id, rows);

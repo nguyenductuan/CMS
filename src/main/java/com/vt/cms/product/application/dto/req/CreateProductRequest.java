@@ -1,7 +1,6 @@
 package com.vt.cms.product.application.dto.req;
 
 import com.vt.cms.product.application.dto.product.*;
-import com.vt.cms.product.domain.enums.ProductStatus;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
@@ -27,5 +26,5 @@ public class CreateProductRequest {
   @Valid
   private List<SkuRequest> skus;
 
-  private ProductStatus status;
+  // private ProductStatus status;
 }
