@@ -157,6 +157,7 @@ public class ProductServiceImpl implements ProductService {
               productId,
               sku.getSku_code(),
               rows);
+          throw new BusinessException(MessageCode.SKU_INVALID);
         }
 
       } catch (DuplicateKeyException ex) {
@@ -170,6 +171,7 @@ public class ProductServiceImpl implements ProductService {
             productId,
             sku.getSku_code(),
             ex);
+        throw new BusinessException(MessageCode.SKU_INVALID);
       }
     }
   }

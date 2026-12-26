@@ -6,6 +6,7 @@ import com.vt.cms.Exception.BusinessException;
 import com.vt.cms.base.enums.MessageCode;
 import com.vt.cms.product.application.dto.req.CreateProductRequest;
 import com.vt.cms.product.domain.entity.Product;
+import com.vt.cms.product.domain.enums.ProductStatus;
 import java.time.LocalDateTime;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
@@ -23,7 +24,8 @@ public class ProductEntityMapper {
   public void mapCommonFields(Product product, CreateProductRequest request) {
     product.setName(request.getName());
     product.setDescription(request.getDescription());
-    product.setStatus(request.getStatus());
+
+    product.setStatus(ProductStatus.PENDING);
     product.setTypeProducts(toJson(request.getTypeProducts()));
     product.setJsonAttributes(toJson(request.getAttributes()));
     product.setJsonMedias(toJson(request.getMedias()));

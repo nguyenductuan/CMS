@@ -23,7 +23,7 @@ public enum MessageCode {
   STOCK_NOT_ENOUGH("STOCK_002", "Số lượng sản phẩm trong kho không đủ"),
   STOCK_INSUFFICIENT(" STOCK_003", "Số lượng tồn kho không đủ"),
   SKU_OUT_OF_STOCK("STOCK_004", "SKuID hết hàng"),
-
+  SKU_INVALID("SKU_003", "Thông tin SKu không hớp lệ"),
   SKU_NOT_IN_INVALID("SKU_001", "Trạng thái SKU không hợp lệ"),
 
   MA_SKU_DA_TON_TAI("MA_SKU_DA_TON_TAI", "Mã SKU đã tồn tại trong hệ thống"),
