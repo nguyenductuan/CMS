@@ -10,7 +10,7 @@ import java.util.List;
 
 public interface ProductService {
   /** Thêm addproduct. Tham số và kết quả tuân theo chữ ký phương thức. */
-  void addProduct(CreateProductRequest createProductRequest, Integer userId, String role);
+  int addProduct(CreateProductRequest createProductRequest, Integer userId, String role);
 
   /** Thực hiện detail. Tham số và kết quả tuân theo chữ ký phương thức. */
   ProductResponse detail(Integer product_id);

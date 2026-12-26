@@ -50,7 +50,7 @@ public class ProductServiceImpl implements ProductService {
   @Override
   @Transactional(rollbackFor = Exception.class)
   /** Thêm mới sản phẩm */
-  public void addProduct(CreateProductRequest request, Integer userId, String role) {
+  public int addProduct(CreateProductRequest request, Integer userId, String role) {
     if (userId == null) throw new BusinessException(MessageCode.UNAUTHORIZED);
     productRequestValidator.validate(request);
     log.info(
@@ -128,7 +128,7 @@ public class ProductServiceImpl implements ProductService {
   private Product_Sku mapSkuFields(Integer productId, SkuRequest request) {
     Product_Sku sku = new Product_Sku();
     sku.setProduct_id(productId);
-    sku.setSku_code(request.getSkuCode().trim());
+    sku.setSku_code(request.getSkuCode().trim().toLowerCase(Locale.ROOT));
     sku.setHeight_cm(request.getHeightCm());
     sku.setWidth_cm(request.getWidthCm());
     sku.setLength_cm(request.getLengthCm());

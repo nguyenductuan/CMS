@@ -70,7 +70,9 @@ public class ProductController {
     Integer userId = (Integer) httpRequest.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
     String role = (String) httpRequest.getAttribute(JwtAuthenticationFilter.ROLE_ATTRIBUTE);
     productService.addProduct(request, userId, role);
-    return ResponseEntity.ok(new ApiResponse(200, "Thêm mới thành công"));
+    return ResponseEntity.ok(
+        new ApiResponse(
+            201, "Thêm mới thành công", productService.addProduct(request, userId, role)));
   }
 
   // Xóa sản phẩm
