@@ -14,6 +14,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -69,9 +70,10 @@ public class ProductController {
       @Valid @RequestBody CreateProductRequest request, HttpServletRequest httpRequest) {
     Integer userId = (Integer) httpRequest.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
     String role = (String) httpRequest.getAttribute(JwtAuthenticationFilter.ROLE_ATTRIBUTE);
-    return ResponseEntity.ok(
-        new ApiResponse(
-            201, "Thêm mới thành công", productService.addProduct(request, userId, role)));
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body(
+            new ApiResponse(
+                201, "THem mới thành công", productService.addProduct(request, userId, role)));
   }
 
   // Xóa sản phẩm

@@ -129,7 +129,7 @@ public class ProductServiceImpl implements ProductService {
   private Product_Sku mapSkuFields(Integer productId, SkuRequest request) {
     Product_Sku sku = new Product_Sku();
     sku.setProduct_id(productId);
-    sku.setSku_code(request.getSkuCode().trim().toLowerCase(Locale.ROOT));
+    sku.setSku_code(request.getSkuCode().trim().toUpperCase(Locale.ROOT));
     sku.setHeight_cm(request.getHeightCm());
     sku.setWidth_cm(request.getWidthCm());
     sku.setLength_cm(request.getLengthCm());
@@ -171,7 +171,7 @@ public class ProductServiceImpl implements ProductService {
             productId,
             sku.getSku_code(),
             ex);
-        throw new BusinessException(MessageCode.SKU_INVALID);
+        throw new BusinessException(MessageCode.SKU_INVALID, ex);
       }
     }
   }
