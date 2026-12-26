@@ -20,17 +20,16 @@ public class ProductEntityMapper {
     this.objectMapper = objectMapper;
   }
 
-  public void mapCommonFields(Product product, CreateProductRequest requets) {
-    product.setName(requets.getName());
-    product.setDescription(requets.getDescription());
-    product.setStatus(requets.getStatus());
-    product.setTypeProducts(toJson(requets.getTypeProducts()));
-    product.setJsonAttributes(toJson(requets.getAttributes()));
-    product.setJsonMedias(toJson(requets.getMedias()));
-    //    product.setStock(requets.getStock());
-    product.setJsonImages(toJson(requets.getImages()));
-    product.setJsonAttributesName(requets.getAttributesName());
-    product.setTypeProductsName(requets.getTypeProductsName());
+  public void mapCommonFields(Product product, CreateProductRequest request) {
+    product.setName(request.getName());
+    product.setDescription(request.getDescription());
+    product.setStatus(request.getStatus());
+    product.setTypeProducts(toJson(request.getTypeProducts()));
+    product.setJsonAttributes(toJson(request.getAttributes()));
+    product.setJsonMedias(toJson(request.getMedias()));
+    product.setJsonImages(toJson(request.getImages()));
+    product.setJsonAttributesName(request.getAttributesName());
+    product.setTypeProductsName(request.getTypeProductsName());
   }
 
   public Product toNewProduct(CreateProductRequest request, Integer userId, String role) {

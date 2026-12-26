@@ -149,7 +149,6 @@
                                                        'attribute', ps.attribute,
                                                        'type_product', ps.type_product,
                                                        'price', ps.price,
-                                                       'stock', ps.stock,
                                                        'weight_gram', ps.weight_gram,
                                                        'length_cm', ps.length_cm,
                                                        'width_cm', ps.width_cm,
@@ -239,6 +238,7 @@
                approved_time
         FROM products
         WHERE id = #{id}
+          AND is_deleted = 0
     </select>
 
     <update id="updateProduct">
@@ -323,7 +323,6 @@
             useGeneratedKeys="true"
             keyProperty="id">
         INSERT INTO products (name,
-                              stock,
                               description,
                               status,
                               created_at,
@@ -336,7 +335,6 @@
                               type_products_name,
                               create_by_role)
         VALUES (#{name},
-                #{stock},
                 #{description},
                 #{status},
                 #{createdAt},

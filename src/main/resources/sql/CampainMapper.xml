@@ -91,7 +91,7 @@
 
     <insert id="savecampain" parameterType="com.vt.cms.campain.domain.enity.Campain"
             useGeneratedKeys="true"
-            keyProperty="campaignId"
+            keyProperty="id"
             keyColumn="id">
         INSERT INTO campaign (created_at,
                               created_by,

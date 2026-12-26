@@ -62,7 +62,7 @@
                status
         FROM product_sku
         WHERE product_id = #{product_id}
-          AND is_deleted = 'false'
+          AND is_deleted = 0
         ORDER BY id DESC
     </select>
 
@@ -87,7 +87,7 @@
                status
         FROM product_sku
         WHERE id = #{skuId}
-          AND is_deleted = 'false'
+          AND is_deleted = 0
         LIMIT 1
     </select>
 
@@ -95,7 +95,7 @@
         UPDATE product_sku
         SET is_deleted =1,
             updated_at = NOW(),
-            updated_by = 'SYSTEM'
+            updated_by = #{userId}
         WHERE product_id = #{productId}
           AND is_deleted = 0
     </update>

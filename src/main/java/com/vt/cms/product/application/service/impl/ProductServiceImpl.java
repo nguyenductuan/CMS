@@ -51,6 +51,7 @@ public class ProductServiceImpl implements ProductService {
   @Transactional(rollbackFor = Exception.class)
   /** Thêm mới sản phẩm */
   public void addProduct(CreateProductRequest request, Integer userId, String role) {
+    if (userId == null) throw new BusinessException(MessageCode.UNAUTHORIZED);
     productRequestValidator.validate(request);
     log.info(
         "Create product started. name={}, skuCount={}",
@@ -99,7 +100,6 @@ public class ProductServiceImpl implements ProductService {
             productId,
             sku.getSku_code(),
             rows);
-        throw new BusinessException(MessageCode.SKU_KHONG_HOP_LE);
       }
     }
     // Xóa những bản ghi không cso trong danh sách FE gửi lên
@@ -157,7 +157,6 @@ public class ProductServiceImpl implements ProductService {
               productId,
               sku.getSku_code(),
               rows);
-          throw new BusinessException(MessageCode.SKU_KHONG_HOP_LE);
         }
 
       } catch (DuplicateKeyException ex) {
@@ -171,8 +170,6 @@ public class ProductServiceImpl implements ProductService {
             productId,
             sku.getSku_code(),
             ex);
-
-        throw new BusinessException(MessageCode.SKU_KHONG_HOP_LE, ex);
       }
     }
   }

@@ -12,7 +12,7 @@ import lombok.Data;
 @Data
 public class CreateProductRequest {
   @NotBlank(message = "Tên sản phẩm không được để trống")
-  @Size(max = 255)
+  @Size(max = 255, message = "Tên sản phẩm không được quá 255 ký tự")
   private String name;
 
   private String description;

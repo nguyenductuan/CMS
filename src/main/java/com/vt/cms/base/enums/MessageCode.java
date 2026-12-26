@@ -7,13 +7,13 @@ public enum MessageCode {
   PRODUCT_APPROVE_FAILED("E004", "Duyệt sản phẩm thất bại"),
   PRODUCT_REJECT_FAILED("E005", "Từ chối sản phẩm thất bại"),
   PRODUCT_NOT_IN_REJECT("E006", "Trạng thái sản phẩm không được từ chối"),
-  PRODUCT_MAX_LENGTH("Product_007", "Tên sản phẩm không được quá 255 ký tự"),
+  /*PRODUCT_MAX_LENGTH("Product_007", "Tên sản phẩm không được quá 255 ký tự"),*/
   PRODUCT_FORBIDDEN("PRODUCT_002", "Bạn không có quyền thao tác sản phẩm này"),
   // Phân trang
   PAGE_NO_MUST_BE_GREATER_THAN_OR_EQUAL_TO_0("E007", "pageNo phải >= 0"),
   PAGE_SIZE_MUST_BE_BETWEEN_1_AND_100("E008", "pageSize phải nằm trong khoảng 1..100"),
   PAGE_NOT_FOUND("E009", "Thông tin phân trang không đợc để trống"),
-  PRODUCT_NOT_IN_CREATED("PRODUCT_01", "Trạng thái tạo sản phẩm không hợp lệ"),
+  PRODUCT_STATUS_INVALID("PRODUCT_01", "Trạng thái tạo sản phẩm không hợp lệ"),
   // Chiến dịch
   CAMPAIN_DELETE_FAILED("E010", "Xo chiến dịch không thành công"),
   TIME_INVALID("E11", "Thời gian không hợp lệ"),
@@ -23,9 +23,9 @@ public enum MessageCode {
   STOCK_NOT_ENOUGH("STOCK_002", "Số lượng sản phẩm trong kho không đủ"),
   STOCK_INSUFFICIENT(" STOCK_003", "Số lượng tồn kho không đủ"),
   SKU_OUT_OF_STOCK("STOCK_004", "SKuID hết hàng"),
-  TON_KHO_SKU_PHAI_0("STOCK_005", "Tồn kho SKU phải >= 0"),
-  SKU_NOT_IN_CREATED("SKU_001", "Trạng thái SKU không hợp lệ"),
-  SKU_INFO("SKU007", "Thông tin SKU >0"),
+
+  SKU_NOT_IN_INVALID("SKU_001", "Trạng thái SKU không hợp lệ"),
+
   MA_SKU_DA_TON_TAI("MA_SKU_DA_TON_TAI", "Mã SKU đã tồn tại trong hệ thống"),
   INSUFFICIENT_STOCK("E14", "Không đủ hàng"),
   ENTITY_NOT_FOUND("E15", "Khoong tìm thấy dữ liệu"),
@@ -44,7 +44,7 @@ public enum MessageCode {
   PRICE_NOT_FOUND_SKU(
       "PRICE_NOT_FOUND_SKU",
       "Giá sản phẩm không tồn tạisản phẩm không tồn tạisản phẩm không tồn tại"),
-
+  UNAUTHORIZED("USER_001", "Thông tin erId trống"),
   INVALID_QUANTITY("INVALID_QUANTITY", "Số lượng sản phẩm không hợp lệ"),
   CAMPAIN_STATUS_INVALID("CAMPAIN_STATUS_INVALID", "Trạng thái campain không hợp lệ"),
   PRODUCT_SKU_NOT_FOUND("PRODUCT_SKU_NOT_FOUND", "SKU sản phẩm không tồn tại"),
@@ -145,7 +145,7 @@ public enum MessageCode {
       "Lý do điều chỉnh không được vượt quá 255 ký tự"),
   LIMIT_PHAI_NAM_TRONG_KHOANG_1_DEN_200(
       "LIMIT_PHAI_NAM_TRONG_KHOANG_1_DEN_200", "limit phải nằm trong khoảng 1 đến 200"),
-  SKU_KHONG_HOP_LE("SKU_KHONG_HOP_LE", "SKU không hợp lệ"),
+
   ORDER_NOT_FOUND("ORDER_NOT_FOUND", "Không tìm thấy đơn hàng:"),
   INVALID_EXPORT_TAB("INVALID_EXPORT_TAB", "Tên tab không được hỗ trợ:"),
   CAMPAIGN_NOT_FOUND("CAMPAIGN_NOT_FOUND", "Không tìm thấy chiến dịch:"),
@@ -166,23 +166,13 @@ public enum MessageCode {
       "EACH_CAMPAIGN_PRODUCT_MUST_CONTAIN_AT_LEAST_ONE_",
       "Each campaign product must contain at least one SKU"),
   SKU_ID_IS_REQUIRED("SKU_ID_IS_REQUIRED", "SKU ID is required"),
-  DUPLICATE_SKU_ID("DUPLICATE_SKU_ID", "Duplicate SKU ID: "),
+  DUPLICATE_SKU_ID("SKU_002", "Duplicate SKU "),
   DISCOUNT_IS_REQUIRED("DISCOUNT_IS_REQUIRED", "Discount is required"),
   DISCOUNT_MUST_BE_AN_INTEGER("DISCOUNT_MUST_BE_AN_INTEGER", "Discount must be an integer"),
   DISCOUNT_MUST_NOT_EXCEED_100("DISCOUNT_MUST_NOT_EXCEED_100", "Discount must not exceed 100%"),
   THONG_TIN_SAN_PHAM_KHONG_DUOC_DE_TRONG(
       "THONG_TIN_SAN_PHAM_KHONG_DUOC_DE_TRONG", "Thông tin sản phẩm không được để trống"),
-  TEN_SAN_PHAM_KHONG_DUOC_DE_TRONG(
-      "TEN_SAN_PHAM_KHONG_DUOC_DE_TRONG", "Tên sản phẩm không được để trống"),
-  SAN_PHAM_PHAI_CO_IT_NHAT_MOT_SKU(
-      "SAN_PHAM_PHAI_CO_IT_NHAT_MOT_SKU", "Sản phẩm phải có ít nhất một SKU"),
-  THONG_TIN_SKU_KHONG_DUOC_DE_TRONG(
-      "THONG_TIN_SKU_KHONG_DUOC_DE_TRONG", "Thông tin SKU không được để trống"),
-  MA_SKU_BI_TRUNG_TRONG_REQUEST("MA_SKU_BI_TRUNG_TRONG_REQUEST", "Mã SKU bị trùng trong request: "),
   GIA_SKU_PHAI_LON_HON_0("GIA_SKU_PHAI_LON_HON_0", "Giá SKU phải lớn hơn 0: "),
-
-  ANH_SKU_KHONG_DUOC_DE_TRONG("ANH_SKU_KHONG_DUOC_DE_TRONG", "Ảnh SKU không được để trống: "),
-  THIEU("THIEU", "Thiếu "),
   DU_LIEU_SAN_PHAM_KHONG_THE_CHUYEN_DOI_SANG_JSON(
       "DU_LIEU_SAN_PHAM_KHONG_THE_CHUYEN_DOI_SANG_JSON",
       "Dữ liệu sản phẩm không thể chuyển đổi sang JSON"),

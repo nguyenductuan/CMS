@@ -114,7 +114,7 @@ public class CampainServiceImpl implements CampainService {
 
     for (CampaignProductResponse cp : campaignProducts) {
 
-      if (cp.getStatus() != null && cp.getStatus() == CampainStatus.ACTIVE) {
+      if (cp.getStatus() != null) {
 
         Integer skuId = cp.getSkuId();
         int stock = cp.getStockCampaign() != null ? cp.getStockCampaign() : 0;

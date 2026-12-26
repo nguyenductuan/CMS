@@ -17,7 +17,6 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 public class GlobalExceptionHandler {
 
   @ExceptionHandler(MethodArgumentNotValidException.class)
-  /** Xử lý handle validation. Tham số và kết quả tuân theo chữ ký phương thức. */
   public ResponseEntity<ApiResponse> handleValidation(MethodArgumentNotValidException ex) {
     Map<String, String> errors = new HashMap<>();
     ex.getBindingResult()
@@ -30,6 +29,7 @@ public class GlobalExceptionHandler {
   /** Xử lý handle constraint violation. Tham số và kết quả tuân theo chữ ký phương thức. */
   public ResponseEntity<ApiResponse> handleConstraintViolation(ConstraintViolationException ex) {
     log.info("Constraint validation failed: {}", ex.getMessage());
+
     return ResponseEntity.badRequest()
         .body(new ApiResponse(400, "Tham số yêu cầu không hợp lệ", null));
   }
@@ -38,7 +38,7 @@ public class GlobalExceptionHandler {
   /** Xử lý handle not readable. Tham số và kết quả tuân theo chữ ký phương thức. */
   public ResponseEntity<ApiResponse> handleNotReadable(HttpMessageNotReadableException ex) {
     log.debug("Malformed request body", ex);
-    return ResponseEntity.badRequest().body(new ApiResponse(400, "Dữ liệu không hợp lệ", null));
+    return ResponseEntity.badRequest().body(new ApiResponse(400, "Dữ liệu không hợp lệ1", null));
   }
 
   @ExceptionHandler(IllegalArgumentException.class)
