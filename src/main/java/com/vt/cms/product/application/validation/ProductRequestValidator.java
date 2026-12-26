@@ -4,8 +4,10 @@ import com.vt.cms.Exception.BusinessException;
 import com.vt.cms.base.enums.MessageCode;
 import com.vt.cms.product.application.dto.product.SkuRequest;
 import com.vt.cms.product.application.dto.req.CreateProductRequest;
+import com.vt.cms.product.domain.enums.SkuStatus;
 import java.math.BigDecimal;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import org.springframework.stereotype.Component;
 
@@ -19,8 +21,10 @@ public class ProductRequestValidator {
       if (sku == null) throw new BusinessException(MessageCode.SKU_NOT_FOUND);
       if (sku.getSkuCode() == null || sku.getSkuCode().isBlank())
         throw new BusinessException(MessageCode.SKU_INVALID);
-      if (sku.getStatus() == null) throw new BusinessException(MessageCode.SKU_NOT_IN_INVALID);
-      String skuCode = sku.getSkuCode().trim();
+      if (sku.getStatus() == null
+          || (sku.getStatus() != SkuStatus.ACTIVE && sku.getStatus() != SkuStatus.INACTIVE))
+        throw new BusinessException(MessageCode.SKU_NOT_IN_INVALID);
+      String skuCode = sku.getSkuCode().trim().toUpperCase(Locale.ROOT);
       if (!codes.add(skuCode)) {
         throw new BusinessException(MessageCode.DUPLICATE_SKU_ID);
       }
@@ -36,7 +40,9 @@ public class ProductRequestValidator {
 
   private void validateDimension(String value) {
     try {
-      if (value == null || new BigDecimal(value).compareTo(BigDecimal.ZERO) <= 0) {
+      if (value == null
+          || value.isBlank()
+          || new BigDecimal(value.trim()).compareTo(BigDecimal.ZERO) <= 0) {
         throw new BusinessException(MessageCode.SKU_INVALID);
       }
     } catch (NumberFormatException ex) {
