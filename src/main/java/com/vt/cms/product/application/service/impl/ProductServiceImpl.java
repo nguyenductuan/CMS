@@ -112,8 +112,7 @@ public class ProductServiceImpl implements ProductService {
   }
 
   // Kiểm tra quyền sở hữu sp của chính mình
-  public void assertProductOwnership(Integer productId, String role, Integer userId) {
-    Product product = productRepository.getProductById(productId);
+  public void assertProductOwnership(Product product, String role, Integer userId) {
     if (product == null) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
@@ -234,27 +233,23 @@ public class ProductServiceImpl implements ProductService {
   @Override
   @Transactional(rollbackFor = Exception.class)
   /* Chỉnh sửa sản phẩm */
-  public void editproduct(Integer id, CreateProductRequest request, Integer userId, String role) {
+  public void editProduct(Integer id, CreateProductRequest request, Integer userId, String role) {
     if (id == null || id <= 0) throw new BusinessException(MessageCode.ID_SAN_PHAM_KHONG_HOP_LE);
     productRequestValidator.validate(request);
-    if (isCheckProductExists(id)) {
-      throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
-    }
-    if (ischeckProductInCampain(id)) {
+    Product product = productRepository.getProductById(id);
+    if (isProductExists(product)) throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
+    if (isProductInCampaign(product))
       throw new BusinessException(MessageCode.PRODUCT_UPDATE_IN_CAMPAIGN);
-    }
-    if (isCheckProductStatus(id)) {
+    if (isProductStatus(product))
       throw new BusinessException(MessageCode.PRODUCT_NOT_UPDATE_STATUS);
-    }
     // Kiểm tra sản phẩm có phải của chính mình không
-    assertProductOwnership(id, role, userId);
+    assertProductOwnership(product, role, userId);
     Product update = productEntityMapper.toUpdateProduct(request, userId);
     int rows = productRepository.updateProduct(update, id, userId);
     if (rows != 1) {
       log.error("Update product failed. productId={}, rows={}", id, rows);
       throw new BusinessException(MessageCode.UPDATE_PRODUCT_FAILED);
     }
-
     // Merge SKU theo sku_code để không vô tình xóa SKU đang được campaign tham chiếu.
     mergeSkus(id, request.getSkus(), userId);
     log.info(
@@ -264,19 +259,17 @@ public class ProductServiceImpl implements ProductService {
   }
 
   /* Kiểm tra trạng thái sản phẩm */
-  public boolean isCheckProductStatus(Integer productId) {
-    Product existing = productRepository.getProductById(productId);
-    if (existing == null) {
+  public boolean isProductStatus(Product product) {
+    if (product == null) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
     return (!ProductStatus.PENDING.equals(
-        existing.getStatus())); // Fix không phải PENDING thì không được duyệt hoặc từ chối
+        product.getStatus())); // Fix không phải PENDING thì không được duyệt hoặc từ chối
   }
 
   /* Kiểm tra sự tồn tại của sản phẩm */
-  public boolean isCheckProductExists(Integer productId) {
-    Product existing = productRepository.getProductById(productId);
-    return existing == null || productId == null || productId <= 0;
+  public boolean isProductExists(Product product) {
+    return product == null || product.getId() == null || product.getId() <= 0;
   }
 
   // Hàm lấy danh sách SKU của 1 sản phẩm
@@ -347,64 +340,59 @@ public class ProductServiceImpl implements ProductService {
 
   @Override
   // Cập nhật trạng thái sp
-  public void approvedProduct(Integer product_id, Integer userId) {
-
-    if (isCheckProductExists(product_id)) {
+  public void approvedProduct(Integer productId, Integer userId) {
+    Product product = productRepository.getProductById(productId);
+    if (isProductExists(product)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
-    if (isCheckProductStatus(product_id)) {
+    if (isProductStatus(product)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_IN_APPROVAL);
     }
-    int rows = productRepository.approveProduct(product_id, userId.toString());
+    int rows = productRepository.approveProduct(productId, userId.toString());
     if (rows != 1) throw new BusinessException(MessageCode.PRODUCT_APPROVE_FAILED);
   }
 
   @Override
   @Transactional(rollbackFor = Exception.class)
-  public void rejectProduct(Integer product_id, Integer userId, String reason, String role) {
-
-    if (isCheckProductExists(product_id)) {
-      throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
-    }
-    if (isCheckProductStatus(product_id)) {
-      throw new BusinessException(MessageCode.PRODUCT_NOT_IN_REJECT);
-    }
-    int rows = productRepository.rejectProduct(product_id, userId, reason, role);
-
-    if (rows != 1) {
-      throw new BusinessException(MessageCode.PRODUCT_REJECT_FAILED);
-    }
+  public void rejectProduct(Integer productId, Integer userId, String reason, String role) {
+    Product product = productRepository.getProductById(productId);
+    if (isProductExists(product)) throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
+    if (isProductStatus(product)) throw new BusinessException(MessageCode.PRODUCT_NOT_IN_REJECT);
+    int rows = productRepository.rejectProduct(productId, userId, reason, role);
+    if (rows != 1) throw new BusinessException(MessageCode.PRODUCT_REJECT_FAILED);
   }
 
   @Override
   @Transactional(rollbackFor = Exception.class)
   /* Xóa sản phẩm */
-  public void deleteProduct(Integer product_id, String role, Integer userId) {
-    if (isCheckProductExists(product_id)) {
+  public void deleteProduct(Integer productId, String role, Integer userId) {
+
+    Product product = productRepository.getProductById(productId);
+    if (isProductExists(product)) {
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
-    if (isCheckProductStatus(product_id)) {
+    if (isProductStatus(product)) {
       throw new BusinessException(MessageCode.CHI_DUOC_XOA_SAN_PHAM_DANG_CHO_DUYET);
     }
-    if (ischeckProductInCampain(product_id)) {
+    if (isProductInCampaign(product)) {
       throw new BusinessException(MessageCode.KHONG_THE_XOA_SAN_PHAM_DANG_THAM_GIA_CAMPAGIN);
     }
     // Kiểm tra xem sản phẩm có phải của chính mình tạo không
-    assertProductOwnership(product_id, role, userId);
-    int rows = productRepository.deleteproduct(product_id, userId);
+    assertProductOwnership(product, role, userId);
+    int rows = productRepository.deleteproduct(productId, userId);
     if (rows != 1) {
       log.warn(
           "Delete product rejected: not found/already deleted. productId={}, rows={}",
-          product_id,
+          productId,
           rows);
       throw new BusinessException(MessageCode.PRODUCT_NOT_FOUND);
     }
-    int skuRows = productSkuRepository.softDeleteByProductId(product_id);
-    log.info("Delete product completed. productId={}, deletedSkuCount={}", product_id, skuRows);
+    int skuRows = productSkuRepository.softDeleteByProductId(productId);
+    log.info("Delete product completed. productId={}, deletedSkuCount={}", productId, skuRows);
   }
 
-  public boolean ischeckProductInCampain(Integer productId) {
-    if (campainProductRepository.existsAssociationByProductId(productId)) {
+  public boolean isProductInCampaign(Product product) {
+    if (campainProductRepository.existsAssociationByProductId(product.getId())) {
       return true;
     }
     return false;

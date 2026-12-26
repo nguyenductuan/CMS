@@ -16,7 +16,7 @@ public interface ProductService {
   ProductResponse detail(Integer product_id);
 
   /** Chỉnh sửa editproduct. Tham số và kết quả tuân theo chữ ký phương thức. */
-  void editproduct(
+  void editProduct(
       Integer id, CreateProductRequest createProductRequest, Integer userId, String role);
 
   /** Lấy danh sách listproduct. Tham số và kết quả tuân theo chữ ký phương thức. */
