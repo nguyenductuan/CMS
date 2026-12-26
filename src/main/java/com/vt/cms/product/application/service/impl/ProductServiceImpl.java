@@ -72,6 +72,7 @@ public class ProductServiceImpl implements ProductService {
         "Create product completed. productId={}, skuCount={}",
         product.getId(),
         request.getSkus().size());
+    return product.getId();
   }
 
   /** Thực hiện xử lý nghiệp vụ merge skus */
