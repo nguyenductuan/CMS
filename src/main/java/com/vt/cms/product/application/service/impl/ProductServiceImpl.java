@@ -144,13 +144,13 @@ public class ProductServiceImpl implements ProductService {
   }
 
   private void saveSkus(Integer productId, List<SkuRequest> requests, Integer userId) {
+    LocalDateTime now = LocalDateTime.now();
     for (SkuRequest request : requests) {
       Product_Sku sku = mapSkuFields(productId, request);
       sku.setCreated_by(userId.toString());
-      sku.setCreated_at(LocalDateTime.now());
+      sku.setCreated_at(now);
       try {
         int rows = productSkuRepository.insertProductSku(sku);
-
         if (rows != 1) {
           log.error(
               "Insert SKU failed. productId={}, skuCode={}, rows={}",

@@ -45,7 +45,9 @@ public class OrderFulfillmentService {
             .collect(java.util.stream.Collectors.joining(", "));
     jdbcTemplate.update(
         """
-        INSERT INTO shipping_address (order_id, receiver_name, receiver_phone, province, district, ward, address_detail, full_address, created_at, updated_at)
+        INSERT INTO shipping_address (order_id, receiver_name, receiver_phone, province,
+                                      district, ward, address_detail, full_address,
+                                      created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
         ON DUPLICATE KEY UPDATE receiver_name = VALUES(receiver_name), receiver_phone = VALUES(receiver_phone),
             province = VALUES(province), district = VALUES(district), ward = VALUES(ward),
