@@ -13,7 +13,6 @@ import org.springframework.web.client.RestClient;
 public class ViettelPostMockClient {
   private final ViettelMockProperties properties;
   private final RestClient.Builder restClientBuilder;
-  private final ViettelPostTokenManager tokenManager;
 
   public MockShipmentResponse createShipment(MockCreateShipmentRequest request) {
     return RestClient.create(properties.getBaseUrl())
@@ -25,12 +24,17 @@ public class ViettelPostMockClient {
   }
 
   public void sendStatus(MockShipmentResponse shipment) {
-    RestClient client = restClientBuilder.build();
+    String webhookToken = properties.getWebhookToken();
+    if (webhookToken == null || webhookToken.isBlank()) {
+      throw new IllegalStateException(
+          "Missing Viettel mock webhook token: configure viettel.mock.webhook-token");
+    }
 
-    client
+    restClientBuilder
+        .build()
         .post()
         .uri(properties.getWebhookUrl())
-        .header("Authorization", "Bearer " + tokenManager.getAccessToken())
+        .header("X-Viettel-Webhook-Token", webhookToken)
         .contentType(MediaType.APPLICATION_JSON)
         .body(shipment)
         .retrieve()
