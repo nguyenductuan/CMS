@@ -241,6 +241,7 @@
           AND is_deleted = 0
     </select>
 
+
     <update id="updateProduct">
         UPDATE products
         SET name                 = #{product.name},
@@ -399,5 +400,16 @@
         WHERE product_id = #{productId}
     </select>
 
+    <select id="getTotalSoldByProductIds" resultType="com.vt.cms.product.application.dto.product.ProductSoldDto">
+        SELECT p.product_id AS productId,
+        COALESCE(p.total_sold, 0) AS totalSold
 
+        FROM product_stats p
+        WHERE p.product_id IN
+        <foreach collection="productIds" item="item" open="("
+                 separator=","
+                 close=")">
+            #{item}
+        </foreach>
+    </select>
 </mapper>

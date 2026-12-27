@@ -1,6 +1,7 @@
 package com.vt.cms.product.domain.repository;
 
 import com.vt.cms.base.request.PageRequest;
+import com.vt.cms.product.application.dto.product.ProductSoldDto;
 import com.vt.cms.product.application.dto.response.ProductResponse;
 import com.vt.cms.product.domain.entity.Product;
 import com.vt.cms.product.domain.entity.ProductDetail;
@@ -10,6 +11,8 @@ import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface ProductRepository {
+
+  List<ProductSoldDto> getTotalSoldByProductIds(@Param("productIds") List<Integer> productIds);
 
   Integer getTotalSold(@Param("productId") Integer productId);
 

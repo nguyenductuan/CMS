@@ -11,6 +11,7 @@ import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.campain.domain.repository.CampainProductRepository;
 import com.vt.cms.product.application.dto.product.AttributeRequest;
+import com.vt.cms.product.application.dto.product.ProductSoldDto;
 import com.vt.cms.product.application.dto.product.SkuRequest;
 import com.vt.cms.product.application.dto.product.TypeProductRequest;
 import com.vt.cms.product.application.dto.req.CreateProductRequest;
@@ -28,6 +29,7 @@ import com.vt.cms.product.domain.repository.ProductRepository;
 import com.vt.cms.product.domain.repository.ProductSkuRepository;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -308,13 +310,29 @@ public class ProductServiceImpl implements ProductService {
     if (request.getPageSize() == null || request.getPageSize() < 1 || request.getPageSize() > 100)
       throw new BusinessException(MessageCode.PAGE_SIZE_MUST_BE_BETWEEN_1_AND_100);
     List<ProductResponse> product = productRepository.listproduct(request);
+
+    // Lấy danh sách ID sản phẩm
+    List<Integer> productIds = product.stream().map(ProductResponse::getId).toList();
+
+    // Query tổng số lượng bán một lần
+
+    Map<Integer, Integer> totalSoldMap = new HashMap<>();
+
+    if (!productIds.isEmpty()) {
+      totalSoldMap =
+          productRepository.getTotalSoldByProductIds(productIds).stream()
+              .collect(
+                  Collectors.toMap(ProductSoldDto::getProductId, ProductSoldDto::getTotalSold));
+    }
+
     for (ProductResponse item : product) {
       item.setJsonAttributes(
           parseJson(item.getJsonAttributesRaw(), new TypeReference<List<AttributeRequest>>() {}));
       item.setTypeProducts(
           parseJson(item.getTypeProductsRaw(), new TypeReference<List<TypeProductRequest>>() {}));
-      item.setTotalSolid(
-          getTotalSold(item.getId())); // TODO: lỗi N+1 query nếu có n sp thì gọi n lần
+      //      item.setTotalSolid(
+      //          getTotalSold(item.getId())); // TODO: lỗi N+1 query nếu có n sp thì gọi n lần
+      item.setTotalSolid(totalSoldMap.getOrDefault(item.getId(), 0));
     }
     // Lấy danh sách SKU cho từng sản phẩm
     for (ProductResponse item : product) {
