@@ -42,6 +42,11 @@ public interface OrderRepository {
   void updatetotalProductById(
       @Param("productId") Integer productId, @Param("quantity") Integer quantity);
 
+  void inserttotalProductById(
+      @Param("totalQuantity") Integer totalQuantity, @Param("productId") Integer productId);
+
+  Order getproductStats(@Param("productId") Integer productId);
+
   void updateExpectedDelivery(
       @Param("orderIds") List<Integer> orderIds,
       @Param("expectedDeliveryTime") LocalDateTime expectedDeliveryTime);

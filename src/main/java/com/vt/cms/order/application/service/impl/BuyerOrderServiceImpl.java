@@ -979,8 +979,18 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     updateCustomerReceivedAt(orderId);
     Order order = orderRepository.getOrderById(orderId);
     System.out.println("ABCD" + order);
-    updatetotalProductById(order.getProductId(), order.getTotalQuantity());
+    // Kiểm tra dữ liệu bảng productstart
+    Order orderbyproductStats = orderRepository.getproductStats(order.getProductId());
+    if (orderbyproductStats == null) {
+      insertProductStats(order.getTotalQuantity(), order.getProductId());
+    } else {
+      updatetotalProductById(order.getProductId(), order.getTotalQuantity());
+    }
     actionLogService.writelog(orderId, OrderTrackingStatus.S501);
+  }
+
+  public void insertProductStats(Integer totalQuantity, Integer productId) {
+    orderRepository.inserttotalProductById(totalQuantity, productId);
   }
 
   @Override

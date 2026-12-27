@@ -200,10 +200,20 @@
         WHERE id = #{orderId}
     </update>
 
-
     <update id="updatetotalProductById">
         UPDATE product_stats
         SET total_sold = total_sold + #{quantity}
         WHERE product_id = #{productId}
     </update>
+    <insert id="inserttotalProductById">
+        INSERT INTO product_stats (product_id, total_sold)
+        VALUES (#{productId}, #{totalQuantity})
+    </insert>
+
+    <select id="getproductStats">
+        SELECT *
+        from product_stats
+        where product_id = #{productId}
+    </select>
+
 </mapper>

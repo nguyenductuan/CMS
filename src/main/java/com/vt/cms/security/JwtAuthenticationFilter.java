@@ -37,9 +37,21 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   @Override
   protected boolean shouldNotFilter(HttpServletRequest request) {
     String path = request.getServletPath();
-    if ("/v1/auth/login".equals(path) || "/v1/user/create".equals(path)) return true;
+    // Cho phép webhook mock không cần JWT
+    if ("POST".equalsIgnoreCase(request.getMethod()) && "/internal/webhooks/status".equals(path)) {
+      return true;
+    }
+
+    if ("/v1/auth/login".equals(path) || "/v1/user/create".equals(path)) {
+      return true;
+    }
+
     return PROTECTED_PATHS.stream()
         .noneMatch(prefix -> prefix.endsWith("/") ? path.startsWith(prefix) : path.equals(prefix));
+    //    if ("/v1/auth/login".equals(path) || "/v1/user/create".equals(path)) return true;
+    //    return PROTECTED_PATHS.stream()
+    //        .noneMatch(prefix -> prefix.endsWith("/") ? path.startsWith(prefix) :
+    // path.equals(prefix));
   }
 
   @Override
