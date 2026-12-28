@@ -24,7 +24,7 @@
                  INNER JOIN product_sku sku ON sku.id = oi.sku_id AND sku.product_id = oi.product_id
         WHERE o.id = #{orderId}
           AND o.created_by = #{username}
-#           AND o.order_status IN ('DELIVERED', 'RECEIVED', 'COMPLETED')
+          AND o.order_status IN ('DELIVERED', 'RECEIVED', 'COMPLETED')
           AND oi.product_id = #{productId}
           AND oi.sku_id = #{skuId}
     </select>

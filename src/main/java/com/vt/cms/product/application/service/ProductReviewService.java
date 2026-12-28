@@ -28,11 +28,10 @@ public class ProductReviewService {
       throw new BusinessException(MessageCode.TOI_DA_10_ANH_CHO_MOI_DANH_GIA);
     if (request.getVideos() != null && request.getVideos().size() > 3)
       throw new BusinessException(MessageCode.TOI_DA_3_VIDEO_CHO_MOI_DANH_GIA);
-    //    if (repository.isEligibleOrderItem(
-    //            request.getOrderId(), request.getProductId(), request.getSkuId(), username)
-    //        != 1)
-    //      throw new
-    // BusinessException(MessageCode.CHI_CHU_DON_HANG_DA_GIAO_DA_NHAN_MOI_DUOC_DANH_G);
+    if (repository.isEligibleOrderItem(
+            request.getOrderId(), request.getProductId(), request.getSkuId(), username)
+        != 1)
+      throw new BusinessException(MessageCode.CHI_CHU_DON_HANG_DA_GIAO_DA_NHAN_MOI_DUOC_DANH_G);
     if (repository.countByOrderAndSku(request.getOrderId(), request.getSkuId()) > 0)
       throw new IllegalStateException("SKU này trong đơn hàng đã được đánh giá");
 

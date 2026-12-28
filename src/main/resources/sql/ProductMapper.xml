@@ -210,6 +210,7 @@
                p.cancel_by,
                p.cancel_by_role,
                p.approve_by,
+               p.cancel_reason,
                p.approved_time
         FROM products p
         WHERE p.id = #{productId}

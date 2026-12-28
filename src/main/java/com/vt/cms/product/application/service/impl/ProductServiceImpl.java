@@ -193,6 +193,7 @@ public class ProductServiceImpl implements ProductService {
       response.setApprovedTime(approverInfo.getApprovedTime());
     }
     response.setCreatedAt(product.getCreatedAt());
+    response.setCancelReason(product.getCancelReason());
     response.setUpdatedAt(product.getUpdatedAt());
     response.setIsDeleted(product.getIsDeleted());
     response.setCreatedBy(product.getCreatedBy());
