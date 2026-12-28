@@ -98,11 +98,7 @@ public class ProductServiceImpl implements ProductService {
       sku.setUpdated_by(userId.toString());
       int rows = productSkuRepository.updateByProductIdAndSkuCode(sku);
       if (rows != 1) {
-        log.error(
-            "Update SKU failed. productId={}, skuCode={}, rows={}",
-            productId,
-            sku.getSku_code(),
-            rows);
+        throw new BusinessException(MessageCode.SKU_INVALID);
       }
     }
     // Xóa những bản ghi không cso trong danh sách FE gửi lên

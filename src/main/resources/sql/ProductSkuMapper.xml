@@ -207,5 +207,6 @@
             s.updated_by = #{userId}
         WHERE s.product_id = #{productId}
           AND s.sku_code = #{skuCode}
+          AND s.is_deleted = 0_
     </update>
 </mapper>
