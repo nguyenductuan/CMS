@@ -391,33 +391,27 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
         campaignInfoMap,
         skuResMap,
         userId);
-    System.out.println("Orders" + orders);
-    System.out.println("Orders1" + skuCampaignInfoMap);
-    System.out.println("Orders2" + orderItemMap);
-    System.out.println("Orders3" + orderRequests);
-    System.out.println("Orders4" + skuResMap);
+    int savedOrders = orderRepository.saveAll(orders);
 
-    //    int savedOrders = orderRepository.saveAll(orders);
-    //
-    //    List<Integer> orderIds = orders.stream().map(Order::getOrderId).toList();
-    //    List<OrderItem> orderItems = buildOrderItem(orders, orderItemMap);
-    //    // Cập nhật kho campain khi mua sản phẩm
-    //    decreaseStock(orderRequests, orderItems, campaignProductInfos);
-    //    orderItemRepository.saveAll(orderItems);
-    //    // Ghi vào bảng order_action log
-    //    writeLogOrder(orders);
-    //    // Ghi vào hành trình đơn hàng với đơn chờ thanh toán
-    //    trackingService.createtracking(orderIds, OrderTrackingStatus.S001);
-    //    // Tính tổng tiền đơn hàng
-    //    BigDecimal totalPayment =
-    //        orders.stream()
-    //            .map(Order::getTotalPrice)
-    //            .filter(Objects::nonNull)
-    //            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    List<Integer> orderIds = orders.stream().map(Order::getOrderId).toList();
+    List<OrderItem> orderItems = buildOrderItem(orders, orderItemMap);
+    // Cập nhật kho campain khi mua sản phẩm
+    decreaseStock(orderRequests, orderItems, campaignProductInfos);
+    orderItemRepository.saveAll(orderItems);
+    // Ghi vào bảng order_action log
+    writeLogOrder(orders);
+    // Ghi vào hành trình đơn hàng với đơn chờ thanh toán
+    trackingService.createtracking(orderIds, OrderTrackingStatus.S001);
+    // Tính tổng tiền đơn hàng
+    BigDecimal totalPayment =
+        orders.stream()
+            .map(Order::getTotalPrice)
+            .filter(Objects::nonNull)
+            .reduce(BigDecimal.ZERO, BigDecimal::add);
     OrderCreateResponse response = new OrderCreateResponse();
-    //    response.setOrderId(orderIds);
-    //    response.setTotal_payment(totalPayment);
-    //    response.setPayment_method(PaymentMethod.QR);
+    response.setOrderId(orderIds);
+    response.setTotal_payment(totalPayment);
+    response.setPayment_method(PaymentMethod.QR);
     return response;
   }
 

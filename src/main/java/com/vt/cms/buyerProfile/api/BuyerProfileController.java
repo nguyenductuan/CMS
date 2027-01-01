@@ -1,38 +1,43 @@
-//package com.vt.cms.buyerProfile.api;
-//
-//import com.vt.cms.model.dto.UpdateBuyerProfileRequest;
-//import com.vt.cms.security.JwtAuthenticationFilter;
-//import jakarta.servlet.http.HttpServletRequest;
-//import jakarta.validation.Valid;
-//import lombok.RequiredArgsConstructor;
-//import org.springframework.http.ResponseEntity;
-//import org.springframework.web.bind.annotation.*;
-//
-//@RestController
-//@RequestMapping("/v1/buyer")
-//@RequiredArgsConstructor
-//public class BuyerProfileController {
-//    private final UserRepository userRepository;
-//
-//    /**
-//     * Cập nhật thông tin hoặc trạng thái theo nghiệp vụ.
-//     * @param request Tham số phục vụ xử lý updateProfile.
-//     * @param http Tham số phục vụ xử lý updateProfile.
-//     * @return Kết quả xử lý của hàm.
-//     */
-//    @PutMapping("/profile")
-//    public ResponseEntity<User> updateProfile(@Valid @RequestBody UpdateBuyerProfileRequest request,
-//                                               HttpServletRequest http) {
-//        Integer userId = (Integer) http.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
-//        User user = new User();
-//        user.setId(userId); user.setName(request.getName()); user.setAge(request.getAge());
-//        user.setPhone(request.getPhone()); user.setEmail(request.getEmail()); user.setAddress(request.getAddress());
-//        user.setBankName(request.getBankName()); user.setBankAccountNumber(request.getBankAccountNumber());
-//        user.setBankAccountHolder(request.getBankAccountHolder());
-//        if (userRepository.updateBuyerProfile(user) != 1) throw new IllegalStateException("Không cập nhật được hồ sơ BUYER");
-//        User updated = userRepository.detailUser(userId);
-//        if (updated == null) throw new IllegalStateException("Không tìm thấy tài khoản BUYER");
-//        updated.setPassword(null);
-//        return ResponseEntity.ok(updated);
-//    }
-//}
+package com.vt.cms.buyerProfile.api;
+
+import com.vt.cms.base.response.ApiResponse;
+import com.vt.cms.buyerProfile.application.dto.AddShippingAddressRequest;
+import com.vt.cms.buyerProfile.application.dto.ShippingAddressResponse;
+import com.vt.cms.buyerProfile.application.service.BuyerProfileService;
+import com.vt.cms.security.JwtAuthenticationFilter;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import java.util.List;
+
+@RestController
+@RequestMapping("/v1/buyer")
+@RequiredArgsConstructor
+public class BuyerProfileController {
+
+  private final BuyerProfileService buyerProfileService;
+
+  @PostMapping("/shipping-address")
+  public ResponseEntity<ApiResponse> addShippingAddress(
+      @Valid @RequestBody AddShippingAddressRequest request, HttpServletRequest httpRequest) {
+    Integer userId = (Integer) httpRequest.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
+    ShippingAddressResponse address = buyerProfileService.addShippingAddress(userId, request);
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body(new ApiResponse(201, "Thêm địa chỉ nhận hàng thành công", address));
+  }
+
+  @GetMapping("/shipping-addresses")
+  public ResponseEntity<ApiResponse> getShippingAddresses(HttpServletRequest httpRequest) {
+    Integer userId = (Integer) httpRequest.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
+    List<ShippingAddressResponse> addresses = buyerProfileService.getShippingAddresses(userId);
+    return ResponseEntity.ok(
+        new ApiResponse(200, "Lấy danh sách địa chỉ nhận hàng thành công", addresses));
+  }
+}

@@ -1,6 +1,7 @@
 package com.vt.cms.payment.api;
 
 import com.vt.cms.payment.application.dto.request.PaymentRequest;
+import com.vt.cms.payment.application.dto.response.PaymentResponse;
 import com.vt.cms.payment.application.service.PaymentService;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import lombok.extern.slf4j.Slf4j;
@@ -22,7 +23,7 @@ public class PaymentController {
 
   // Gọi API payment từ FE, trả về thông tin thanh toán
   @PostMapping("/payment")
-  public void createdpayment(@RequestBody PaymentRequest request) {
-    paymentService.creatpayment(request);
+  public PaymentResponse createdpayment(@RequestBody PaymentRequest request) {
+    return paymentService.creatpayment(request);
   }
 }

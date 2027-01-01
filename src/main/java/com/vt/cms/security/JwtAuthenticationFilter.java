@@ -30,6 +30,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
           "/b/v1/order/",
           "/s/v1/order/",
           "/v1/cart/",
+          "/v1/buyer/",
           "/warehouses/");
 
   private final JwtService jwtService;
@@ -91,6 +92,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
   }
 
   private boolean hasPermission(String path, String method, String role) {
+    if (path.startsWith("/v1/buyer/")) {
+      return "BUYER".equals(role);
+    }
     if (path.matches("/v1/product/approve/\\d+") && "PUT".equalsIgnoreCase(method)) {
       return "ADMIN".equals(role);
     }

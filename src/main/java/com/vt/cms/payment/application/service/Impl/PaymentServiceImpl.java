@@ -11,6 +11,7 @@ import com.vt.cms.order.domain.enums.OrderSubStatus;
 import com.vt.cms.order.domain.enums.OrderTrackingStatus;
 import com.vt.cms.payment.application.dto.request.PaymentRequest;
 import com.vt.cms.payment.application.dto.request.PaymentupdateRequest;
+import com.vt.cms.payment.application.dto.response.PaymentResponse;
 import com.vt.cms.payment.application.service.PaymentService;
 import com.vt.cms.payment.application.service.port.OrderPort;
 import com.vt.cms.payment.application.service.port.OrderTrackingPort;
@@ -49,11 +50,13 @@ public class PaymentServiceImpl implements PaymentService {
   }
 
   @Override
-  public void creatpayment(PaymentRequest request) {
+  public PaymentResponse creatpayment(PaymentRequest request) {
     // Lấy danh sách thông tin danh sách orderds
     List<Integer> orderIds = request.getOrderIds();
+    log.info("orderIds: {}", orderIds);
     // Lấy sanh sách order theo orderids
     List<OrderResponse> orderlist = orderPort.getOrderByIds(orderIds);
+    log.info("orderlist: {}", orderlist);
     // valdate trạng thái danh sách order
     // valdate tổng tiền của danh sách order
     // Check mếu đơn hàng có giá trị =0 thì hiển thị đơn chờ giao hàng luôn và ghi vào lịch sử tác
@@ -71,18 +74,26 @@ public class PaymentServiceImpl implements PaymentService {
         }
 
     */
-    String GenQR = "a"; // Giả lập genQR
+    String GenQR = "00020101021238630010A0000007" + System.currentTimeMillis(); // Giả lập genQR
     PaymentMethod paymentMethod = request.getPaymentMethod();
     BigDecimal totalAmount = request.getTotalPayment();
     LocalDateTime expiredTime = LocalDateTime.now().plusMinutes(15);
-    String transactionCode = "123"; // Giả lập mã giao dịch
+    String transactionCode = "VTF17" + System.currentTimeMillis(); // Giả lập mã giao dịch
 
     Payment payment = buildpayment(GenQR, paymentMethod, totalAmount, expiredTime, transactionCode);
     int savepayment = paymentRepostitory.savepayment(payment);
     Integer payentid = payment.getId();
     int savepaymentorder =
         paymentOrderRepostitory.savepaymentorder(buildpaymentorder(payentid, orderlist));
-    System.out.println("savepaymentorder" + savepaymentorder);
+
+    PaymentResponse paymentResponse = new PaymentResponse();
+    paymentResponse.setPayment_id(payentid.toString());
+    paymentResponse.setQr_code(GenQR);
+    paymentResponse.setAmount(totalAmount);
+    paymentResponse.setTransaction_code(transactionCode);
+    paymentResponse.setCreated_qr_time(LocalDateTime.now());
+    paymentResponse.setExpired_qr_time(expiredTime);
+    return paymentResponse;
   }
 
   // Hàm build response payment

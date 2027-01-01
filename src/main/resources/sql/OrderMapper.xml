@@ -103,12 +103,13 @@
         SELECT
         o.id AS id,
         o. total_price AS totalAmount,
-        os.receiver_name AS receiverName,
-        os.receiver_phone AS receiverPhone,
-        os.full_address AS fullAddress,
+        # os.receiver_name AS receiverName,
+        # os.receiver_phone AS receiverPhone,
+        # os.full_address AS fullAddress,
         o.total_payment AS totalPayment,
         o.total_weight AS totalWeight
-        FROM orders o INNER JOIN order_shipping os ON o.id = os.order_id
+        FROM orders o
+        # INNER JOIN order_shipping os ON o.id = os.order_id
         where o.id IN
         <foreach collection="orderIds" item="item" open="("
                  separator=","
