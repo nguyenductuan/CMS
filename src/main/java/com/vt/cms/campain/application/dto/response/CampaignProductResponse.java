@@ -20,6 +20,7 @@ public class CampaignProductResponse {
   // Lấy từ product_sku
   private String attribute;
   private String typeProduct;
+  private Integer SkuStock;
 
   // Lấy từ campaign_product
   private BigDecimal price;

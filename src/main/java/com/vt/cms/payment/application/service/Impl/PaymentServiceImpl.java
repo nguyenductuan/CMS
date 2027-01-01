@@ -135,9 +135,6 @@ public class PaymentServiceImpl implements PaymentService {
     List<Integer> orderIds = paymentorder.stream().map(Paymentorder::getOrderId).toList();
     // Lấy danh sách order
     List<OrderResponse> orderInfo = orderPort.getOrderByIds(orderIds);
-    //        orderPort.getOrderByIds(orderIds).stream()
-    //            .filter(orderResponse -> orderResponse.getStatus() == OrderStatus.WAIT_PAYMENT)
-    //            .toList();
     // Lấy danh sách tất cả order sang trạng thái chờ giao hàng
     List<Integer> orderId = orderInfo.stream().map(OrderResponse::getId).toList();
     if (orderId.isEmpty()) {

@@ -24,7 +24,8 @@
         SELECT *
         FROM campaign c
         WHERE c.id = #{campaign_id}
-          AND c.is_deleted = 'false';
+          AND c.is_deleted = 0
+
 
     </select>
     <update id="restoreQuantity">
@@ -38,8 +39,8 @@
             updated_at = NOW(),
             updated_by = #{userId}
         WHERE id = #{campain_id}
-          AND is_deleted = 'false'
-          AND status = 'PENDING_APPROVAL'
+          AND is_deleted = 0
+          AND status = 'PENDING'
     </update>
 
     <update id="finishCampain">
@@ -47,8 +48,8 @@
         SET status     = #{status},
             updated_at = NOW(),
             updated_by = #{updatedBy}
-        WHERE id = #{campaignId}
-          AND is_deleted = 'false'
+        WHERE id = #{id}
+          AND is_deleted = 0
           AND status = 'ACTIVE'
     </update>
 
@@ -84,7 +85,10 @@
     <select id="getlistcampain" resultType="com.vt.cms.campain.application.dto.response.CampainResponse">
         SELECT *
         FROM campaign c
-        WHERE c.is_deleted = 'false'
+        WHERE c.is_deleted = 0
+        <if test="status != null and status != ''">
+            AND c.status = #{status}
+        </if>
         ORDER BY c.created_at DESC, c.id DESC
         LIMIT #{pageSize} OFFSET #{offset}
     </select>
@@ -95,7 +99,6 @@
             keyColumn="id">
         INSERT INTO campaign (created_at,
                               created_by,
-                              is_deleted,
                               status,
                               discount,
                               end_time,
@@ -106,7 +109,6 @@
                               description)
         VALUES (#{createdAt},
                 #{createdBy},
-                #{isDeleted},
                 #{status},
                 #{discount},
                 #{endTime},
@@ -120,7 +122,7 @@
     <select id="countCampains" resultType="long">
         SELECT COUNT(id)
         FROM campaign c
-        WHERE c.is_deleted = 'false'
+        WHERE c.is_deleted = '0'
         <if test="status != null and status != ''">
             AND c.status = #{status}
         </if>

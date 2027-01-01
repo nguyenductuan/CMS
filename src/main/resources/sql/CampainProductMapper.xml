@@ -88,6 +88,7 @@
                cp.price_discount  as disCountPrice,
                cp.stock_campaign  as stockCampaign,
                ps.image_url       as imageUrlSku,
+               ps.stock           as SkuStock,
                cp.discount_amount as discountAmount,
                cp.status          as status,
                cp.price           as priceCampaign,

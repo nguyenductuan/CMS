@@ -260,6 +260,32 @@
           AND is_deleted = 0
           AND status = 'PENDING'
     </update>
+    <select id="listProductHome">
+        WITH RankedProduct AS (SELECT cp.product_id,
+                                      cp.campaign_id,
+                                      cp.sku_id,
+                                      cp.price_discount,
+                                      ROW_NUMBER() OVER (
+                                          PARTITION BY cp.product_id
+                                          ORDER BY cp.price_discount ASC
+                                          ) AS rn
+                               FROM campain_product cp)
+        SELECT rp.campaign_id,
+               rp.product_id,
+               p.name,
+               rp.price_discount,
+               ps.price,
+               ps.image_url
+        FROM RankedProduct rp
+                 LEFT JOIN product_sku ps
+                           ON rp.sku_id = ps.id
+                 LEFT JOIN products p
+                           ON rp.product_id = p.id
+                 INNER JOIN campaign c
+                            ON rp.campaign_id = c.id
+        WHERE rp.rn = 1
+          and c.status = 'ACTIVE';
+    </select>
     <select id="listproduct"
             resultType="com.vt.cms.product.application.dto.response.ProductResponse">
         SELECT

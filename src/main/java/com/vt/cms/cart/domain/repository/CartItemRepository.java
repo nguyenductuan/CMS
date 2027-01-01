@@ -23,8 +23,7 @@ public interface CartItemRepository {
 
   @Select(
       "SELECT ci.id, ci.cart_id AS cartId, ci.product_id AS productId, "
-          + "ci.sku_id AS skuId, ci.quantity, p.name AS productName, ps.price AS productPrice"
-          + "FROM cart_item ci JOIN products p ON p.id = ci.product_id "
+          + "ci.sku_id AS skuId, ci.quantity, p.name AS productName, ps.price AS productPrice FROM cart_item ci JOIN products p ON p.id = ci.product_id "
           + "JOIN product_sku ps ON ps.id = ci.sku_id "
           + "WHERE ci.cart_id = #{cartId} AND ci.sku_id = #{skuId} LIMIT 1")
   CartItem findBySkuAndCart(@Param("cartId") int cartId, @Param("skuId") int skuId);

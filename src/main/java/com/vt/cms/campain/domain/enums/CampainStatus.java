@@ -5,5 +5,6 @@ public enum CampainStatus {
   ACTIVE, // Đã duyệt
   REJECTED, // Bị từ chối
   FINISHED, // Kết thúc
-  CANCELLED // Đã hủy
+  CANCELLED, // Đã hủy
+  DRAFT // Lưu nháp
 }

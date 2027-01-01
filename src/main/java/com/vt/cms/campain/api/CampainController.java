@@ -93,7 +93,6 @@ public class CampainController {
     log.info("Request delete campain");
     Integer userId = (Integer) httpRequest.getAttribute(JwtAuthenticationFilter.USER_ID_ATTRIBUTE);
     campainService.deletecampain(campainId, userId);
-
     return ResponseEntity.ok(new ApiResponse(200, "Xóa chến dịch thành công"));
   }
 }

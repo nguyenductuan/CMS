@@ -57,7 +57,7 @@ public class CartServiceImpl implements CartService {
       throw new IllegalArgumentException("SKU ID is required");
     }
     Product product = productRepository.getProductById(request.getProduct_id());
-    if (product == null || !"false".equalsIgnoreCase(product.getIsDeleted())) {
+    if (product == null) {
       throw new IllegalArgumentException("Product does not exist");
     }
 

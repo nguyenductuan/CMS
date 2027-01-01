@@ -2,6 +2,7 @@ package com.vt.cms.product.domain.repository;
 
 import com.vt.cms.base.request.PageRequest;
 import com.vt.cms.product.application.dto.product.ProductSoldDto;
+import com.vt.cms.product.application.dto.response.ProductBuyerResponse;
 import com.vt.cms.product.application.dto.response.ProductResponse;
 import com.vt.cms.product.domain.entity.Product;
 import com.vt.cms.product.domain.entity.ProductDetail;
@@ -50,4 +51,6 @@ public interface ProductRepository {
   ProductDetail getproduct1(Integer product_id, Integer campaign_id);
 
   Double getRating(Integer productId);
+
+  List<ProductBuyerResponse> listProductHome();
 }

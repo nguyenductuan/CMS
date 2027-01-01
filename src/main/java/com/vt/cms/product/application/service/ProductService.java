@@ -4,6 +4,7 @@ import com.vt.cms.base.request.PageRequest;
 import com.vt.cms.base.response.BaseResponse;
 import com.vt.cms.base.response.PagingResponse;
 import com.vt.cms.product.application.dto.req.CreateProductRequest;
+import com.vt.cms.product.application.dto.response.ProductBuyerResponse;
 import com.vt.cms.product.application.dto.response.ProductDetailResponse;
 import com.vt.cms.product.application.dto.response.ProductResponse;
 import java.util.List;
@@ -33,4 +34,6 @@ public interface ProductService {
 
   /** Thực hiện product_detail. Tham số và kết quả tuân theo chữ ký phương thức. */
   ProductDetailResponse product_detail(Integer product_id, Integer campaign_id);
+
+  List<ProductBuyerResponse> listProductHome();
 }

@@ -62,8 +62,7 @@
         INNER JOIN campain_product cp
         ON ps.id = cp.sku_id
 
-        WHERE o.is_deleted = 'false'
-        AND EXISTS (
+        WHERE EXISTS (
         SELECT 1
         FROM campain_product cp
         WHERE cp.sku_id = ps.id
@@ -99,8 +98,7 @@
                  INNER JOIN campain_product cp
                             ON ps.id = cp.sku_id
                                 AND cp.campaign_id = o.campaign_id
-        WHERE o.is_deleted = 'false'
-          AND EXISTS (SELECT 1
+        WHERE EXISTS (SELECT 1
                       FROM campain_product cp
                       WHERE cp.sku_id = ps.id)
           AND o.id = #{orderIds}

@@ -15,6 +15,7 @@ import com.vt.cms.product.application.dto.product.ProductSoldDto;
 import com.vt.cms.product.application.dto.product.SkuRequest;
 import com.vt.cms.product.application.dto.product.TypeProductRequest;
 import com.vt.cms.product.application.dto.req.CreateProductRequest;
+import com.vt.cms.product.application.dto.response.ProductBuyerResponse;
 import com.vt.cms.product.application.dto.response.ProductDetailResponse;
 import com.vt.cms.product.application.dto.response.ProductResponse;
 import com.vt.cms.product.application.dto.response.SkuResponse;
@@ -417,6 +418,7 @@ public class ProductServiceImpl implements ProductService {
   @Override
   public ProductDetailResponse product_detail(Integer product_id, Integer campaign_id) {
     ProductDetail product = productRepository.getproduct1(product_id, campaign_id);
+    System.out.println("product123: " + product);
     if (product == null) {
       return null;
     }
@@ -456,6 +458,11 @@ public class ProductServiceImpl implements ProductService {
     }
 
     return response;
+  }
+
+  @Override
+  public List<ProductBuyerResponse> listProductHome() {
+    return productRepository.listProductHome();
   }
 
   public Double getProductRating(Integer productId) {

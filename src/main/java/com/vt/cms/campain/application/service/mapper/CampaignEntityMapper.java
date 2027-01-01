@@ -34,7 +34,6 @@ public class CampaignEntityMapper {
     return campaignProductResponse;
   }
 
-  /** Thực hiện to new campaign. Tham số và kết quả tuân theo chữ ký phương thức. */
   public Campain toNewCampaign(CreatedCampainRequest request, Integer userId) {
     Campain campaign = new Campain();
     campaign.setName(request.getName());
@@ -47,7 +46,6 @@ public class CampaignEntityMapper {
     // TODO: Check total_stock ở request với tổng stock của các SKU
     campaign.setTotalStock(request.getTotal_stock());
     campaign.setCreatedBy(userId.toString());
-    campaign.setIsDeleted("false");
     return campaign;
   }
 }

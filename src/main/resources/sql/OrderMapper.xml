@@ -80,26 +80,20 @@
 
     <select id="listorder"
             resultType="com.vt.cms.order.application.dto.response.OrderResponse">
-        SELECT o.id AS id,
-        o.product_id AS productId,
-        p.name AS productName,
-        p. json_attributes_name AS jsonAttributesName,
-        p. type_products_name AS typeProductsName,
-        o. order_status AS status,
-        o. total_price AS totalAmount,
-        o.total_payment AS totalPayment,
-        p.json_attributes AS jsonAttributes,
-        o.sub_order_status AS subStatus,
-        p.type_products AS typeProducts
+        SELECT o.id                   AS id,
+               o.product_id           AS productId,
+               p.name                 AS productName,
+               p.json_attributes_name AS jsonAttributesName,
+               p.type_products_name   AS typeProductsName,
+               o.order_status         AS status,
+               o.total_price          AS totalAmount,
+               o.total_payment        AS totalPayment,
+               p.json_attributes      AS jsonAttributes,
+               o.sub_order_status     AS subStatus,
+               p.type_products        AS typeProducts
         FROM orders o
-        INNER JOIN products p ON o.product_id = p.id
-        WHERE o.is_deleted = 'false'
-        <if test="status != null and status != ''">
-            AND o.status = #{status}
-        </if>
-        <if test="keyword != null and keyword.trim() != ''">
-            AND LOWER(o.id) LIKE CONCAT('%', LOWER(#{keyword}), '%')
-        </if>
+                 INNER JOIN products p ON o.product_id = p.id
+
 
         ORDER BY o.created_at DESC, o.id DESC
         LIMIT #{pageSize} OFFSET #{offset}
@@ -190,7 +184,7 @@
         SELECT order_status AS statusCode,
                COUNT(*)     AS total
         FROM orders
-        WHERE is_deleted = 'false'
+
         GROUP BY order_status
     </select>
 

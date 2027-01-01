@@ -120,9 +120,9 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     int updated =
         orderRepository.uploadstatus(
             request.getOrderIds(), OrderStatus.WAIT_SHIPPING, OrderSubStatus.PREPARING);
-    //    if (updated != orders.size()) {
-    //      throw new BusinessException(MessageCode.ORDER_UPDATE_FAILED);
-    //    }
+    //        if (updated != orders.size()) {
+    //          throw new BusinessException(MessageCode.ORDER_UPDATE_FAILED);
+    //        }
 
     // Gọi API tạo vận đơn Viettel Post Mock
     for (OrderResponse order : orders) {
@@ -334,7 +334,7 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
       order.setShipperName(orderReq.getShipping_service_name());
       order.setCreatedAt(LocalDateTime.now());
       List<OrderItem> items = buildOrderItems(orderReq, skuCampaignInfoMap, skuResMap);
-      System.out.println("items:" + items);
+
       Integer itemQuantity = items.stream().map(OrderItem::getQuantity).reduce(0, Integer::sum);
       BigDecimal itemTotal =
           items.stream().map(OrderItem::getTotalPrice).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -377,7 +377,6 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
     // Check validate
     validateCreateOrder(
         orderRequests, buildSkuInCampaignMap(campaignProductInfos), skuResMap, createorderRequest);
-
     // chuyển List thành Map để tra cứu nhanh hơn.
     Map<Integer, CampaignProductResponse> skuCampaignInfoMap =
         buildSkuInCampaignMap(campaignProductInfos);
@@ -392,26 +391,33 @@ public class BuyerOrderServiceImpl implements BuyerOrderService {
         campaignInfoMap,
         skuResMap,
         userId);
-    int savedOrders = orderRepository.saveAll(orders);
-    List<Integer> orderIds = orders.stream().map(Order::getOrderId).toList();
-    List<OrderItem> orderItems = buildOrderItem(orders, orderItemMap);
-    // Cập nhật kho campain khi mua sản phẩm
-    decreaseStock(orderRequests, orderItems, campaignProductInfos);
-    orderItemRepository.saveAll(orderItems);
-    // Ghi vào bảng order_action log
-    writeLogOrder(orders);
-    // Ghi vào hành trình đơn hàng với đơn chờ thanh toán
-    trackingService.createtracking(orderIds, OrderTrackingStatus.S001);
-    // Tính tổng tiền đơn hàng
-    BigDecimal totalPayment =
-        orders.stream()
-            .map(Order::getTotalPrice)
-            .filter(Objects::nonNull)
-            .reduce(BigDecimal.ZERO, BigDecimal::add);
+    System.out.println("Orders" + orders);
+    System.out.println("Orders1" + skuCampaignInfoMap);
+    System.out.println("Orders2" + orderItemMap);
+    System.out.println("Orders3" + orderRequests);
+    System.out.println("Orders4" + skuResMap);
+
+    //    int savedOrders = orderRepository.saveAll(orders);
+    //
+    //    List<Integer> orderIds = orders.stream().map(Order::getOrderId).toList();
+    //    List<OrderItem> orderItems = buildOrderItem(orders, orderItemMap);
+    //    // Cập nhật kho campain khi mua sản phẩm
+    //    decreaseStock(orderRequests, orderItems, campaignProductInfos);
+    //    orderItemRepository.saveAll(orderItems);
+    //    // Ghi vào bảng order_action log
+    //    writeLogOrder(orders);
+    //    // Ghi vào hành trình đơn hàng với đơn chờ thanh toán
+    //    trackingService.createtracking(orderIds, OrderTrackingStatus.S001);
+    //    // Tính tổng tiền đơn hàng
+    //    BigDecimal totalPayment =
+    //        orders.stream()
+    //            .map(Order::getTotalPrice)
+    //            .filter(Objects::nonNull)
+    //            .reduce(BigDecimal.ZERO, BigDecimal::add);
     OrderCreateResponse response = new OrderCreateResponse();
-    response.setOrderId(orderIds);
-    response.setTotal_payment(totalPayment);
-    response.setPayment_method(PaymentMethod.QR);
+    //    response.setOrderId(orderIds);
+    //    response.setTotal_payment(totalPayment);
+    //    response.setPayment_method(PaymentMethod.QR);
     return response;
   }
 

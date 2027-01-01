@@ -86,8 +86,7 @@ public class CampainServiceImpl implements CampainService {
     campainRepository.savecampain(campaign);
     Integer campaignId = campaign.getId();
     if (campaignId == null) {
-      log.error("Failed to create campaign: generated campaign ID is null");
-      throw new IllegalStateException("Campaign ID was not generated after saving");
+      throw new BusinessException(MessageCode.CAMPAIGN_ID_KHONG_HOP_LE);
     }
     log.info(
         "Campaign created. campaignId={}, productCount={}",
@@ -104,6 +103,7 @@ public class CampainServiceImpl implements CampainService {
     // 6. Kiểm tra tồn kho và trừ kho
     updateStockSku(campaignProducts, true);
     // TODO: Check số lượng bán trong chiến diịch <= sl của từng sku trong kho
+
     log.info(
         "Campaign creation completed. campaignId={}, savedSkuCount={}", campaignId, savedSkuCount);
   }
@@ -127,9 +127,6 @@ public class CampainServiceImpl implements CampainService {
         }
       }
     }
-    System.out.println("A" + skuDeltaMap.keySet());
-    System.out.println("B" + skuDeltaMap);
-
     if (!skuDeltaMap.isEmpty()) {
       campaignProductPort.updateStockSkus(skuDeltaMap.keySet(), skuDeltaMap);
     }
@@ -288,7 +285,6 @@ public class CampainServiceImpl implements CampainService {
             .map(entry -> {
               CampaignProductGroupResponse product = new CampaignProductGroupResponse();
               CampaignProductResponse first = entry.getValue().get(0);
-
               product.setProductId(entry.getKey());
               product.setProductName(first.getProductName());
               product.setCampaignProduct(entry.getValue());
@@ -318,6 +314,7 @@ public class CampainServiceImpl implements CampainService {
       case ACTIVE -> List.of(CampaignAction.VIEW_DETAIL, CampaignAction.STOP);
       case REJECTED -> List.of(CampaignAction.VIEW_DETAIL);
       case FINISHED -> List.of(CampaignAction.REPOST, CampaignAction.VIEW_DETAIL);
+      case DRAFT -> List.of(CampaignAction.DELETE, CampaignAction.VIEW_DETAIL, CampaignAction.EDIT);
       case CANCELLED -> List.of(CampaignAction.VIEW_DETAIL);
     };
   }
