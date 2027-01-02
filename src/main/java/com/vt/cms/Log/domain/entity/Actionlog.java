@@ -9,5 +9,4 @@ public class Actionlog {
   private String action;
   private RoleAction roleAction;
   private String description;
-  private String orderNumber;
 }

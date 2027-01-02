@@ -4,6 +4,7 @@ import com.vt.cms.order.domain.entity.OrderTracking;
 import com.vt.cms.order.domain.enums.EvtpOrderStatus;
 import com.vt.cms.order.domain.enums.OrderTrackingStatus;
 import com.vt.cms.order.domain.repository.OrderTrackingRepository;
+import com.vt.cms.tracking.application.dto.response.TrackingRessponse;
 import com.vt.cms.tracking.application.service.TrackingService;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +22,11 @@ public class TrackngServiceImpl implements TrackingService {
     List<OrderTracking> ordertracking =
         orderIds.stream().map(id -> buildtrackingstatus(id, orderTrackingStatus)).toList();
     orderTrackingRepository.createtracking(ordertracking);
+  }
+
+  @Override
+  public List<TrackingRessponse> listtracking(Integer orderId) {
+    return orderTrackingRepository.listtracking(orderId);
   }
 
   public void createtracking(

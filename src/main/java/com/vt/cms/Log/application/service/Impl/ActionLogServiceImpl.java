@@ -1,10 +1,12 @@
 package com.vt.cms.Log.application.service.Impl;
 
+import com.vt.cms.Log.application.dto.ressponse.ActionLogResponse;
 import com.vt.cms.Log.application.service.ActionLogService;
 import com.vt.cms.Log.domain.entity.Actionlog;
 import com.vt.cms.Log.domain.enums.RoleAction;
 import com.vt.cms.Log.domain.repository.OrderActionLogRepository;
 import com.vt.cms.order.domain.enums.OrderTrackingStatus;
+import java.util.List;
 import java.util.Map;
 import org.springframework.stereotype.Service;
 
@@ -30,6 +32,11 @@ public class ActionLogServiceImpl implements ActionLogService {
   }
 
   @Override
+  public List<ActionLogResponse> listactionlog(Integer orderId) {
+    return orderActionLogRepository.listactionlog(orderId);
+  }
+
+  @Override
   public void writelog(Integer orderId, OrderTrackingStatus status) {
 
     String action = SHIPPING_ACTION_MAP.get(status);
@@ -37,7 +44,6 @@ public class ActionLogServiceImpl implements ActionLogService {
     Actionlog orderActionLog = new Actionlog();
     orderActionLog.setOrderId(orderId);
     orderActionLog.setAction(action);
-
     orderActionLog.setRoleAction(roleaction);
     orderActionLog.setDescription(action);
     orderActionLogRepository.saveorder(orderActionLog);
